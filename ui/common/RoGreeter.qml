@@ -111,17 +111,6 @@ Item {
         onPressed: PlasmaLogin.GreeterState.activateWindow(Window.window)
         onPositionChanged: PlasmaLogin.GreeterState.activateWindow(Window.window)
 
-        // Açık düzende lacivert, koyuda beyaz logo
-        Image {
-            source: Qt.resolvedUrl(root.lightScheme ? "assets/ro-asd-logo-navy.png" : "assets/ro-asd-logo-white.png")
-            sourceSize.height: 88
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: 32
-            height: 64
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-        }
 
         RoClock {
             id: clock

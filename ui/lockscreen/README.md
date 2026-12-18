@@ -7,7 +7,7 @@ This directory contains the Ro lock screen QML that replaces the KDE lock screen
 | Ro File | Adapted From | Notes |
 |---------|--------------|-------|
 | `LockScreen.qml` | `/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml` | Entry point; unchanged logic, only SPDX header updated. |
-| `LockScreenUi.qml` | `.../LockScreenUi.qml` | Main UI. Reuses KDE authenticator/session/keyboard logic. Visuals replaced with Ro components: RoClock, RoAvatar, RoRoundButton, glass card (when `roSettings.card`), Ro logo top-left, switch-user button bottom-right. Wallpaper fader kept. i18nd domain changed to `kscreenlocker_greet`. |
+| `LockScreenUi.qml` | `.../LockScreenUi.qml` | Main UI. Reuses KDE authenticator/session/keyboard logic. Visuals replaced with Ro components: RoClock, RoAvatar, RoRoundButton, glass card (when `roSettings.card`), switch-user button bottom-right. Wallpaper fader kept. i18nd domain changed to `kscreenlocker_greet`. |
 | `MainBlock.qml` | `.../MainBlock.qml` | Password block. Uses Ro-styled password field (radius 12, glass fill, highlight border) and RoRoundButton for unlock. Card background when `roSettings.card`. Action buttons (sleep/hibernate/switch user) kept as PlasmaComponents3.Button for consistency. Failable labels for fingerprint/smartcard retained. |
 | `PasswordSync.qml` | `.../PasswordSync.qml` | Singleton for cross-screen password sync; unchanged except SPDX. |
 | `LockOsd.qml` | `.../LockOsd.qml` | On-screen display for brightness/volume; unchanged except SPDX. |

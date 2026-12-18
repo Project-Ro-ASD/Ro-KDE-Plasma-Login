@@ -493,19 +493,6 @@ Item {
             Battery {}
         }
 
-        // Ro logo top-left
-        Image {
-            source: Qt.resolvedUrl("../common/assets/ro-asd-logo-white.png")
-            sourceSize.height: 88
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: 32
-            height: 64
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            opacity: lockScreenRoot.uiVisible ? 1 : 0
-            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-        }
 
         // Action buttons bottom-right (Ro style)
         Row {
