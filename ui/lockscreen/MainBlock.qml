@@ -181,7 +181,7 @@ SessionManagementScreen {
                     id: passwordBox
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
-                    placeholderText: i18ndc("kscreenlocker_greet", "@info:placeholder in text field", "Password")
+                    placeholderText: i18nd("kscreenlocker_greet", "Password")
                     focus: true
                     visible: userList.selectedNeedsPassword
                     font.family: "Inter"
@@ -242,10 +242,33 @@ SessionManagementScreen {
                 font.family: "Inter"
                 font.pixelSize: 13
             }
+
+            // Failable labels for fingerprint/smartcard
+            FailableLabel {
+                kind: ScreenLocker.Authenticator.Fingerprint
+                label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your fingerprint on the reader)")
+                Layout.fillWidth: true
+                Layout.maximumWidth: form.width
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                color: Qt.rgba(1, 1, 1, 0.9)
+                font.family: "Inter"
+                font.pixelSize: 13
+            }
+            FailableLabel {
+                kind: ScreenLocker.Authenticator.Smartcard
+                label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your smartcard)")
+                Layout.fillWidth: true
+                Layout.maximumWidth: form.width
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                color: Qt.rgba(1, 1, 1, 0.9)
+                font.family: "Inter"
+                font.pixelSize: 13
+            }
         }
     }
 
-    // Failable labels for fingerprint/smartcard
     component FailableLabel : PlasmaComponents3.Label {
         id: _failableLabel
         required property int kind
@@ -279,15 +302,6 @@ SessionManagementScreen {
                 _failableLabel.text = Qt.binding(() => _failableLabel.label)
             }
         }
-    }
-
-    FailableLabel {
-        kind: ScreenLocker.Authenticator.Fingerprint
-        label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your fingerprint on the reader)")
-    }
-    FailableLabel {
-        kind: ScreenLocker.Authenticator.Smartcard
-        label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your smartcard)")
     }
 
     // StackView properties for transitions
