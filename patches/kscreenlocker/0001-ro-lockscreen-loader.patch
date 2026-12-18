@@ -1,0 +1,146 @@
+diff --git a/greeter/greeterapp.cpp b/greeter/greeterapp.cpp
+index ec4283b..007a7b9 100644
+--- a/greeter/greeterapp.cpp
++++ b/greeter/greeterapp.cpp
+@@ -42,6 +42,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
+ #include <QClipboard>
+ #include <QDBusConnection>
+ #include <QFile>
++#include <QFileInfo>
+ #include <QKeyEvent>
+ #include <QMimeData>
+ #include <QThread>
+@@ -54,6 +55,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
+ #include <QQmlProperty>
+ #include <QQuickItem>
+ #include <QQuickView>
++#include <KSharedConfig>
+ 
+ #include "pamauthenticator.h"
+ #include "pamauthenticators.h"
+@@ -330,6 +332,19 @@ QQuickView *UnlockApp::createViewForScreen(QScreen *screen)
+     context->setContextProperty(QStringLiteral("authenticator"), m_authenticators);
+     context->setContextProperty(QStringLiteral("config"), m_shellIntegration->configuration());
+ 
++    // Ro-ASD: expose ro-plasma-login settings to QML
++    QVariantMap roSettings;
++    auto roConfig = KSharedConfig::openConfig(QStringLiteral("ro-plasma-loginrc"));
++    if (roConfig) {
++        const KConfigGroup general = roConfig->group(QStringLiteral("General"));
++        roSettings.insert(QStringLiteral("card"), general.readEntry("Card", false));
++        roSettings.insert(QStringLiteral("background"), general.readEntry("Background", QStringLiteral("wallpaper")));
++    } else {
++        roSettings.insert(QStringLiteral("card"), false);
++        roSettings.insert(QStringLiteral("background"), QStringLiteral("wallpaper"));
++    }
++    context->setContextProperty(QStringLiteral("roSettings"), roSettings);
++
+     const KConfigGroup cfg = KScreenSaverSettingsBase::self()
+                                  ->sharedConfig()
+                                  ->group(QStringLiteral("Greeter"))
+@@ -363,22 +378,33 @@ QQuickView *UnlockApp::createViewForScreen(QScreen *screen)
+     view->setSource(m_mainQmlPath);
+     // on error, load the fallback lockscreen to not lock the user out of the system
+     if (view->status() != QQuickView::Ready) {
+-        static const QUrl fallbackUrl(QUrl(QStringLiteral("qrc:/fallbacktheme/LockScreen.qml")));
+-
+-        qCWarning(KSCREENLOCKER_GREET) << "Failed to load lockscreen QML, falling back to built-in locker";
+-        for (const auto &error : view->errors()) {
+-            qCWarning(KSCREENLOCKER_GREET) << error;
++        // Ro-ASD: if we tried the Ro lockscreen first, retry with the package URL before the qrc fallback
++        if (!m_packageQmlPath.isEmpty() && m_mainQmlPath != m_packageQmlPath) {
++            qCWarning(KSCREENLOCKER_GREET) << "Ro lockscreen failed to load, retrying with package lockscreen";
++            for (const auto &error : view->errors()) {
++                qCWarning(KSCREENLOCKER_GREET) << error;
++            }
++            m_mainQmlPath = m_packageQmlPath;
++            view->setSource(m_packageQmlPath);
+         }
+ 
+-        m_mainQmlPath = fallbackUrl;
+-        view->setSource(fallbackUrl);
+-
+         if (view->status() != QQuickView::Ready) {
+-            qCWarning(KSCREENLOCKER_GREET) << "Failed to load the fallback lockscreen QML, something went really wrong! Terminating...";
++            static const QUrl fallbackUrl(QUrl(QStringLiteral("qrc:/fallbacktheme/LockScreen.qml")));
++
++            qCWarning(KSCREENLOCKER_GREET) << "Failed to load lockscreen QML, falling back to built-in locker";
+             for (const auto &error : view->errors()) {
+                 qCWarning(KSCREENLOCKER_GREET) << error;
+             }
+-            std::terminate();
++            m_mainQmlPath = fallbackUrl;
++            view->setSource(fallbackUrl);
++
++            if (view->status() != QQuickView::Ready) {
++                qCWarning(KSCREENLOCKER_GREET) << "Failed to load the fallback lockscreen QML, something went really wrong! Terminating...";
++                for (const auto &error : view->errors()) {
++                    qCWarning(KSCREENLOCKER_GREET) << error;
++                }
++                std::terminate();
++            }
+         }
+     }
+     view->setResizeMode(QQuickView::SizeRootObjectToView);
+@@ -484,6 +510,13 @@ void UnlockApp::setTesting(bool enable)
+     qCDebug(KSCREENLOCKER_GREET) << "Testing mode enabled:" << enable;
+ 
+     m_testing = enable;
++    // Ro-ASD: in testing mode, honour RO_PLASMA_LOGIN_LOCKSCREEN_QML override
++    if (enable) {
++        const QString testOverride = qEnvironmentVariable("RO_PLASMA_LOGIN_LOCKSCREEN_QML");
++        if (!testOverride.isEmpty()) {
++            m_mainQmlPath = QUrl::fromLocalFile(testOverride);
++        }
++    }
+     if (m_views.isEmpty()) {
+         return;
+     }
+@@ -513,13 +546,29 @@ void UnlockApp::setShell(const QString &shell)
+         package.setPath(QStringLiteral("org.kde.plasma.desktop"));
+     }
+ 
+-    m_mainQmlPath = package.fileUrl("lockscreenmainscript");
++    // Ro-ASD: prefer the Ro lockscreen when installed; keep package URL for fallback
++    m_packageQmlPath = package.fileUrl("lockscreenmainscript");
++    m_mainQmlPath = roLockscreenSource();
++    if (m_mainQmlPath.isEmpty()) {
++        m_mainQmlPath = m_packageQmlPath;
++    }
+ 
+     m_shellIntegration->setPackage(package);
+     m_shellIntegration->setConfig(KScreenSaverSettingsBase::self()->sharedConfig());
+     m_shellIntegration->init();
+ }
+ 
++QUrl UnlockApp::roLockscreenSource()
++{
++    // RO_PLASMA_LOGIN_LOCKSCREEN_QML is honoured only in --testing mode, for trying a UI without installing it.
++    const QString testOverride = qEnvironmentVariable("RO_PLASMA_LOGIN_LOCKSCREEN_QML");
++    if (m_testing && !testOverride.isEmpty()) {
++        return QUrl::fromLocalFile(testOverride);
++    }
++    const QString installed = QStringLiteral("/usr/share/ro-plasma-login/lockscreen/LockScreen.qml");
++    return QFileInfo::exists(installed) ? QUrl::fromLocalFile(installed) : QUrl();
++}
++
+ void UnlockApp::setImmediateLock(bool immediate)
+ {
+     m_immediateLock = immediate;
+diff --git a/greeter/greeterapp.h b/greeter/greeterapp.h
+index 84bb119..bdcd9e8 100644
+--- a/greeter/greeterapp.h
++++ b/greeter/greeterapp.h
+@@ -72,10 +72,12 @@ private:
+     void initialize();
+     QQuickItem *loadWallpaperPlugin(QObject *parent, int width, int height, KConfigPropertyMap *config);
+     void screenGeometryChanged(QScreen *screen, const QRect &geo);
++    QUrl roLockscreenSource();
+     QWindow *getActiveScreen();
+ 
+     QString m_packageName;
+     QUrl m_mainQmlPath;
++    QUrl m_packageQmlPath;
+     QList<QQuickView *> m_views;
+     QTimer *m_delayedLockTimer;
+     bool m_testing;

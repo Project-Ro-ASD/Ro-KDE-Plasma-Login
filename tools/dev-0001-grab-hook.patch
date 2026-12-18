@@ -1,0 +1,28 @@
+diff --git a/src/frontend/greeter/main.cpp b/src/frontend/greeter/main.cpp
+index 3a89646..cda67cf 100644
+--- a/src/frontend/greeter/main.cpp
++++ b/src/frontend/greeter/main.cpp
+@@ -7,6 +7,8 @@
+ #include <QCommandLineOption>
+ #include <QCommandLineParser>
+ #include <QFileInfo>
++#include <QTimer>
++#include <QImage>
+ #include <QGuiApplication>
+ #include <QObject>
+ #include <QQmlContext>
+@@ -96,6 +98,14 @@ private:
+             window->setSource(stockSource);
+         }
+         window->show();
++        const QString grabPath = qEnvironmentVariable("RO_PLASMA_LOGIN_GRAB");
++        if (s_testMode && !grabPath.isEmpty()) {
++            window->setColor(Qt::transparent);
++            QTimer::singleShot(qEnvironmentVariableIntValue("RO_PLASMA_LOGIN_GRAB_MS") > 0 ? qEnvironmentVariableIntValue("RO_PLASMA_LOGIN_GRAB_MS") : 3000, window, [window, grabPath]() {
++                window->grabWindow().save(grabPath);
++                qApp->quit();
++            });
++        }
+     }
+ 
+     static QUrl roGreeterSource()
