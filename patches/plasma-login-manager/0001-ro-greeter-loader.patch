@@ -1,0 +1,75 @@
+diff --git a/src/frontend/greeter/main.cpp b/src/frontend/greeter/main.cpp
+index cbb37eb..a5ddf8f 100644
+--- a/src/frontend/greeter/main.cpp
++++ b/src/frontend/greeter/main.cpp
+@@ -6,15 +6,19 @@
+ 
+ #include <QCommandLineOption>
+ #include <QCommandLineParser>
++#include <QFileInfo>
+ #include <QGuiApplication>
+ #include <QObject>
+ #include <QQmlContext>
+ #include <QQuickView>
+ #include <QScreen>
+ #include <QSurfaceFormat>
++#include <QVariantMap>
+ 
++#include <KConfigGroup>
+ #include <KLocalizedQmlContext>
+ #include <KLocalizedString>
++#include <KSharedConfig>
+ #include <LayerShellQt/Window>
+ #include <PlasmaQuick/PlasmaQuick>
+ #include <kworkspace6/sessionmanagement.h>
+@@ -39,6 +43,13 @@
+     {
+         KLocalization::setupLocalizedContext(m_engine.get());
+ 
++        // Ro-ASD: expose the Ro settings to QML before the first window is created.
++        const KConfigGroup roGeneral(KSharedConfig::openConfig(QStringLiteral("ro-plasma-loginrc")), QStringLiteral("General"));
++        QVariantMap roSettings;
++        roSettings.insert(QStringLiteral("card"), roGeneral.readEntry("Card", false));
++        roSettings.insert(QStringLiteral("background"), roGeneral.readEntry("Background", QStringLiteral("wallpaper")));
++        m_engine->rootContext()->setContextProperty(QStringLiteral("roSettings"), roSettings);
++
+         connect(qApp, &QGuiApplication::screenAdded, this, [this](QScreen *screen) {
+             createWindowForScreen(screen);
+         });
+@@ -79,10 +90,35 @@
+ 
+         window->setResizeMode(QQuickView::SizeRootObjectToView);
+ 
+-        window->setSource(QUrl("qrc:/qt/qml/org/kde/plasma/login/Main.qml"));
++        // Ro-ASD: load the Ro greeter UI when it is installed; any load error falls back to the stock UI,
++        // so a broken Ro file can never leave the machine without a login screen.
++        const QUrl stockSource(QStringLiteral("qrc:/qt/qml/org/kde/plasma/login/Main.qml"));
++        const QUrl roSource = roGreeterSource();
++        if (!roSource.isEmpty()) {
++            window->setSource(roSource);
++            if (window->status() != QQuickView::Ready) {
++                for (const QQmlError &error : window->errors()) {
++                    qWarning("Ro greeter failed, using the stock UI: %s", qPrintable(error.toString()));
++                }
++                window->setSource(stockSource);
++            }
++        } else {
++            window->setSource(stockSource);
++        }
+         window->show();
+     }
+ 
++    static QUrl roGreeterSource()
++    {
++        // RO_PLASMA_LOGIN_QML is honoured only in --test mode, for trying a UI without installing it.
++        const QString testOverride = qEnvironmentVariable("RO_PLASMA_LOGIN_QML");
++        if (s_testMode && !testOverride.isEmpty()) {
++            return QUrl::fromLocalFile(testOverride);
++        }
++        const QString installed = QStringLiteral("/usr/share/ro-plasma-login/greeter/Main.qml");
++        return QFileInfo::exists(installed) ? QUrl::fromLocalFile(installed) : QUrl();
++    }
++
+     static bool s_testMode;
+     std::shared_ptr<QQmlEngine> m_engine;
+ };

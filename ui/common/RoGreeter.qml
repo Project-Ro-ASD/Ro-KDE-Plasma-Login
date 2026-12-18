@@ -1,0 +1,264 @@
+// SPDX-FileCopyrightText: Project Ro-ASD
+// SPDX-FileCopyrightText: Oliver Beard, David Edmundson (logic from plasma-login-manager Main.qml)
+// SPDX-License-Identifier: LGPL-2.0-or-later
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+
+import org.kde.kirigami as Kirigami
+import org.kde.breeze.components as BreezeComponents
+import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
+import org.kde.plasma.workspace.keyboardlayout as Keyboards
+import org.kde.plasma.workspace.loginlockscreen as LoginLockScreen
+
+import org.kde.plasma.login as PlasmaLogin
+import "file:///usr/share/ro-theme/qml/org/ro/theme" as RoTheme
+
+// Ro giriş ekranı. Görünüm ayarlardan gelir: cam kart ve şafak sahnesi isteğe bağlı.
+Item {
+    id: root
+    anchors.fill: parent
+
+    // roSettings eski ikilide olmayabilir, savunmalı oku
+    readonly property bool card: typeof roSettings !== "undefined" && roSettings ? roSettings.card === true : false
+    readonly property bool dawn: typeof roSettings !== "undefined" && roSettings ? roSettings.background === "dawn" : false
+    property string notificationMessage
+    // Deneme kipinde (--test) güç düğmelerinin hepsi gösterilir, görünüm denetlenebilsin
+    readonly property bool testMode: Qt.application.arguments.indexOf("--test") !== -1
+
+    Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+    Kirigami.Theme.inherit: false
+
+    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true
+
+    KeyboardIndicator.KeyState {
+        id: capsLockState
+        key: Qt.Key_CapsLock
+    }
+
+    BreezeComponents.RejectPasswordAnimation {
+        id: rejectPasswordAnimation
+        target: mainStack
+    }
+
+    PlasmaLogin.GreeterEventFilter {
+        window: root.Window.window
+        onKeyPressed: Qt.callLater(() => PlasmaLogin.GreeterState.activateWindow(loginScreenRoot.Window.window))
+        onEscapeKeyPressed: {
+            PlasmaLogin.GreeterState.timeoutWindow(loginScreenRoot.Window.window);
+            if (Keyboards.KWinVirtualKeyboard.visible) {
+                Keyboards.KWinVirtualKeyboard.active = false;
+            }
+            PlasmaLogin.GreeterState.clearPasswords();
+        }
+    }
+
+    // Şafak sahnesi duvar kâğıdının yerine geçer (sihirbazla aynı sahne)
+    Loader {
+        anchors.fill: parent
+        active: root.dawn
+        sourceComponent: RoTheme.DawnScene {
+            progress: 1
+            dark: true
+            sunStyle: 1
+            // Tepeler ve güneş giriş kutusunun altında kalır
+            clearY: root.height / 2 + 40 + 190
+            contentBottom: root.height / 2 + 40 + 190
+            reducedMotion: Kirigami.Units.longDuration === 0
+        }
+    }
+
+    // Cam kartta yazıların okunması için hafif karartma (şafak sahnesinde yok)
+    Rectangle {
+        anchors.fill: parent
+        visible: root.card && !root.dawn
+        color: Qt.rgba(0, 0, 0, loginScreenRoot.uiVisible ? 0.28 : 0.12)
+        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration } }
+    }
+
+    function notificationText() {
+        const parts = [];
+        if (capsLockState.locked) {
+            parts.push(i18nd("plasma_login", "Caps Lock is on"));
+        }
+        if (root.notificationMessage) {
+            parts.push(root.notificationMessage);
+        }
+        return parts.join(" • ");
+    }
+
+    MouseArea {
+        id: loginScreenRoot
+        anchors.fill: parent
+        hoverEnabled: true
+
+        property bool uiVisible: PlasmaLogin.GreeterState.activeWindow === Window.window
+
+        cursorShape: uiVisible ? Qt.ArrowCursor : Qt.BlankCursor
+        onPressed: PlasmaLogin.GreeterState.activateWindow(Window.window)
+        onPositionChanged: PlasmaLogin.GreeterState.activateWindow(Window.window)
+
+        Image {
+            source: Qt.resolvedUrl("assets/ro-asd-logo-white.png")
+            sourceSize.height: 88
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.margins: 32
+            height: 64
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+        }
+
+        RoClock {
+            id: clock
+            visible: PlasmaLogin.Settings.showClock
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height * 0.12
+            timeSize: 96
+        }
+
+        QQC2.StackView {
+            id: mainStack
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 40
+            width: 460
+            height: 460
+            focus: true
+            hoverEnabled: true
+
+            opacity: loginScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+
+            Connections {
+                target: PlasmaLogin.GreeterState
+                function onLoginStateChanged() {
+                    switch (PlasmaLogin.GreeterState.loginState) {
+                        case PlasmaLogin.GreeterState.LoginState.UserList:
+                            if (mainStack.depth === 2) mainStack.pop();
+                            return;
+                        case PlasmaLogin.GreeterState.LoginState.UserPrompt:
+                            if (mainStack.depth === 1) mainStack.push(userPromptComponent);
+                            return;
+                    }
+                }
+            }
+
+            initialItem: RoLogin {
+                id: userListComponent
+                cardStyle: root.card ? 1 : 0
+                userListModel: PlasmaLogin.UserModel
+                loginScreenUiVisible: loginScreenRoot.uiVisible
+                showUserList: !PlasmaLogin.GreeterState.beyondUserLimit
+                notificationMessage: root.notificationText()
+                userListCurrentIndex: {
+                    const preselected = PlasmaLogin.UserModel.indexOfData(PlasmaLogin.Settings.preselectedUser, PlasmaLogin.UserModel.NameRole);
+                    const last = PlasmaLogin.UserModel.indexOfData(PlasmaLogin.StateConfig.lastLoggedInUser, PlasmaLogin.UserModel.NameRole);
+                    return preselected !== -1 ? preselected : (last !== -1 ? last : 0);
+                }
+                onLoginRequest: (username, password) => root.handleLoginRequest(username, password)
+            }
+
+            popEnter: Transition { OpacityAnimator { from: 0; to: 1; duration: Kirigami.Units.longDuration } }
+            popExit: Transition { OpacityAnimator { from: 1; to: 0; duration: Kirigami.Units.longDuration } }
+            pushEnter: Transition { OpacityAnimator { from: 0; to: 1; duration: Kirigami.Units.longDuration } }
+            pushExit: Transition { OpacityAnimator { from: 1; to: 0; duration: Kirigami.Units.longDuration } }
+        }
+
+        Component {
+            id: userPromptComponent
+            RoLogin {
+                cardStyle: root.card ? 1 : 0
+                showUsernamePrompt: true
+                loginScreenUiVisible: loginScreenRoot.uiVisible
+                notificationMessage: root.notificationText()
+                userListModel: 0
+                onLoginRequest: (username, password) => root.handleLoginRequest(username, password)
+            }
+        }
+
+        // Güç ve kullanıcı düğmeleri: sağ altta yalnız simge
+        Row {
+            id: actions
+            spacing: 12
+            opacity: loginScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 32
+            anchors.right: parent.right
+            anchors.rightMargin: 32
+
+            RoRoundButton {
+                showLabel: false
+                visible: root.testMode || PlasmaLogin.SessionManagement.canSuspend
+                icon.name: "system-suspend"
+                text: i18ndc("plasma_login", "Suspend to RAM", "Sleep")
+                onClicked: {
+                    PlasmaLogin.GreeterState.clearPasswords();
+                    PlasmaLogin.SessionManagement.suspend();
+                }
+            }
+            RoRoundButton {
+                showLabel: false
+                visible: root.testMode || PlasmaLogin.SessionManagement.canReboot
+                icon.name: "system-reboot"
+                text: i18nd("plasma_login", "Restart")
+                onClicked: PlasmaLogin.SessionManagement.requestReboot(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
+            }
+            RoRoundButton {
+                showLabel: false
+                visible: root.testMode || PlasmaLogin.SessionManagement.canShutdown
+                icon.name: "system-shutdown"
+                text: i18nd("plasma_login", "Shut Down")
+                onClicked: PlasmaLogin.SessionManagement.requestShutdown(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
+            }
+            RoRoundButton {
+                showLabel: false
+                icon.name: mainStack.depth === 1 ? "system-switch-user" : "system-users"
+                text: mainStack.depth === 1
+                    ? i18ndc("plasma_login", "For switching to a username and password prompt", "Other…")
+                    : i18nd("plasma_login", "List Users")
+                onClicked: PlasmaLogin.GreeterState.loginState = mainStack.depth === 1
+                    ? PlasmaLogin.GreeterState.LoginState.UserPrompt
+                    : PlasmaLogin.GreeterState.LoginState.UserList
+            }
+        }
+
+        LoginLockScreen.Footer {
+            id: footer
+            onOskActivated: userListComponent.mainPasswordBox.forceActiveFocus()
+        }
+    }
+
+    function handleLoginRequest(username, password) {
+        root.notificationMessage = "";
+        PlasmaLogin.GreeterState.handleLoginRequest(username, password);
+    }
+
+    Connections {
+        target: PlasmaLogin.Authenticator
+        function onInformationMessage(message) {
+            notificationResetTimer.stop();
+            root.notificationMessage = message;
+        }
+        function onLoginFailed() {
+            root.notificationMessage = i18nd("plasma_login", "Login Failed");
+            notificationResetTimer.start();
+            footer.enabled = true;
+            mainStack.enabled = true;
+            rejectPasswordAnimation.start();
+        }
+        function onLoginSucceeded() {
+            mainStack.opacity = 0;
+            footer.opacity = 0;
+            actions.opacity = 0;
+        }
+    }
+
+    Timer {
+        id: notificationResetTimer
+        interval: 3000
+        onTriggered: root.notificationMessage = ""
+    }
+}
