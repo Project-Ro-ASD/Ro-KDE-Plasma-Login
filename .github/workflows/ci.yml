@@ -1,0 +1,56 @@
+name: Ro-KDE-Plasma-Login CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ro-plasma-login-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Validate repository contract
+        run: python3 scripts/validate.py
+
+  patches:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Patches apply to the upstream tarball
+        run: bash tools/check-patches.sh
+
+  spec:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Spec lists every file and matches VERSION
+        run: bash tests/check-spec.sh
+
+  qml:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install qmllint (optional)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-qmltooling-plugins || true
+      - name: Run qmllint on UI files (skip if not available)
+        run: |
+          if command -v qmllint >/dev/null 2>&1; then
+            qmllint ui/common/*.qml ui/greeter/*.qml ui/lockscreen/*.qml
+          else
+            echo "qmllint not available, skipping"
+          fi
