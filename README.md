@@ -11,4 +11,4 @@ Ro-ASD giriş ekranı (plasma-login-manager) ve kilit ekranı (kscreenlocker) i�
 - `tools/`: deneme araçları (konteynerde ekran dışı çizim ve görüntü alma; `dev-0001-grab-hook.patch` yalnız deneme içindir,
   pakete girmez).
 
-Ayar: `/etc/xdg/ro-plasma-loginrc` (`[General] Card=false` varsayılan).
+Ayar: `/etc/xdg/ro-plasma-loginrc` (`[General] Card=false`, `ShowNetwork=true`, `ShowVolume=true` varsayılan).

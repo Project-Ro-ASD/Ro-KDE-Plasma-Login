@@ -12,6 +12,7 @@ import QtQml
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtCore
 import Qt5Compat.GraphicalEffects
 
 import org.kde.plasma.components as PlasmaComponents3
@@ -498,6 +499,30 @@ Item {
 
             Item {
                 Layout.fillWidth: true
+            }
+        }
+
+        // Sağ üst durum satırı: ağ, sonra ses düğmesi
+        RowLayout {
+            id: statusRow
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: 32
+            anchors.rightMargin: 32
+            spacing: 16
+            opacity: lockScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+
+            readonly property url optionsFile: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/ro-plasma-loginrc"
+
+            Ro.RoNetworkStatus {
+                Layout.alignment: Qt.AlignVCenter
+                userFile: statusRow.optionsFile
+            }
+
+            RoVolumeControl {
+                Layout.alignment: Qt.AlignVCenter
+                userFile: statusRow.optionsFile
             }
         }
 
