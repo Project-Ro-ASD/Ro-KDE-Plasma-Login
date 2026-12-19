@@ -103,7 +103,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rpmlint release-rpms/*.rpm | tee /tmp/rpmlint.log
+          rpmlint -c packaging/fedora/plasma-login-manager/rpmlint.toml release-rpms/*.rpm | tee /tmp/rpmlint.log
           if grep -E ': E: ' /tmp/rpmlint.log; then exit 1; fi
 
       - name: Upload RPM bundle

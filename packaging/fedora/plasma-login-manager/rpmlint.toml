@@ -1,0 +1,13 @@
+# rpmlint filters for Ro-ASD's plasma-login-manager rebuild. Every entry is reported
+# for the stock Fedora package too; Ro's patches do not touch these files.
+# - LICENSES/*.txt carry the old FSF postal address.
+# - "frontend" in Fedora's %description.
+# - /run/plasmalogin (711) and /var/lib/plasmalogin (1770) are the daemon's own directories.
+# - The Xsetup, Xstop and wayland-session scripts in /etc/plasmalogin are executable %config files.
+Filters = [
+    'incorrect-fsf-address',
+    'spelling-error .*frontend',
+    'non-standard-dir-perm /run/plasmalogin 711',
+    'non-standard-dir-perm /var/lib/plasmalogin 1770',
+    'executable-marked-as-config-file /etc/plasmalogin/',
+]
