@@ -1,0 +1,33 @@
+diff --git a/src/auth/Auth.cpp b/src/auth/Auth.cpp
+--- a/src/auth/Auth.cpp
++++ b/src/auth/Auth.cpp
+@@ -114,12 +114,23 @@
+     if (localeFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+         QTextStream in(&localeFile);
+         while (!in.atEnd()) {
+-            QStringList parts = in.readLine().split(QLatin1Char('='));
+-            if (parts.size() >= 2) {
+-                env.insert(parts[0], parts[1]);
+-                if (parts[0] == QLatin1String("LANG")) {
+-                    langEmpty = false;
+-                }
++            // locale.conf(5) is a shell-style file: skip comments and strip quotes around the value,
++            // otherwise LANG="en_US.UTF-8" reaches the helper with its quotes and falls back to C.
++            const QString line = in.readLine().trimmed();
++            const qsizetype eq = line.indexOf(QLatin1Char('='));
++            if (line.isEmpty() || line.startsWith(QLatin1Char('#')) || eq <= 0) {
++                continue;
++            }
++            const QString key = line.left(eq).trimmed();
++            QString value = line.mid(eq + 1).trimmed();
++            if (value.size() >= 2
++                && ((value.startsWith(QLatin1Char('"')) && value.endsWith(QLatin1Char('"')))
++                    || (value.startsWith(QLatin1Char('\'')) && value.endsWith(QLatin1Char('\''))))) {
++                value = value.mid(1, value.size() - 2);
++            }
++            env.insert(key, value);
++            if (key == QLatin1String("LANG") && !value.isEmpty()) {
++                langEmpty = false;
+             }
+         }
+         localeFile.close();

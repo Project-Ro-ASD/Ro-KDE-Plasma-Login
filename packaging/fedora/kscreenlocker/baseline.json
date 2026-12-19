@@ -1,0 +1,7 @@
+{
+  "fedora_nevr": "kscreenlocker-6.8.4-1.fc44",
+  "source_repo": "Fedora 44 - updates (source)",
+  "source0": "kscreenlocker-6.8.4.tar.xz",
+  "source0_sha256": "e8fac565c4d97a2805ebb89991f8fc67329bad74f4999cb3c722fe5848875393",
+  "upstream_tag": "v6.8.4"
+}

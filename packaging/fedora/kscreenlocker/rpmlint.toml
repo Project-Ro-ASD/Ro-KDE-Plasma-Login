@@ -1,0 +1,6 @@
+# rpmlint filters for Ro-ASD's kscreenlocker rebuild.
+# Fedora's upstream LICENSES/*.txt carry the old FSF postal address; the stock
+# Fedora package reports the same errors and we do not modify upstream texts.
+Filters = [
+    'incorrect-fsf-address',
+]

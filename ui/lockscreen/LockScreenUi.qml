@@ -57,8 +57,20 @@ Item {
 
     property string pendingPassword
 
+    // Renk düzeni açık mı: pencere kümesinden okunur (Complementary hep koyudur)
+    Item {
+        id: schemeProbe
+        // visible: false olursa Kirigami teması bağlanmaz
+        width: 0
+        height: 0
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
+        readonly property color bg: Kirigami.Theme.backgroundColor
+    }
+    readonly property bool lightScheme: Kirigami.ColorUtils.brightnessForColor(schemeProbe.bg) === Kirigami.ColorUtils.Light
+
+    Kirigami.Theme.colorSet: lightScheme ? Kirigami.Theme.Window : Kirigami.Theme.Complementary
     Kirigami.Theme.inherit: false
-    Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
 
     Connections {
         target: authenticator
@@ -481,19 +493,6 @@ Item {
             Battery {}
         }
 
-        // Ro logo top-left
-        Image {
-            source: Qt.resolvedUrl("../common/assets/ro-asd-logo-white.png")
-            sourceSize.height: 88
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: 32
-            height: 64
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            opacity: lockScreenRoot.uiVisible ? 1 : 0
-            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-        }
 
         // Action buttons bottom-right (Ro style)
         Row {

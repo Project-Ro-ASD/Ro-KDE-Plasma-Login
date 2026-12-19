@@ -16,6 +16,8 @@ import org.kde.plasma.login as PlasmaLogin
 // Durum eşitlemesi (birden çok ekran) KDE'nin Login.qml'iyle aynı.
 Item {
     id: root
+    // Açık renk düzeninde koyu lacivert, koyuda beyaz yazı
+    readonly property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     property var userListModel
     property bool showUserList: true
@@ -89,9 +91,9 @@ Item {
         width: implicitWidth
         height: implicitHeight
         radius: 24
-        color: root.cardStyle ? Qt.rgba(0.12, 0.125, 0.13, 0.62) : "transparent"
+        color: root.cardStyle ? Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.62) : "transparent"
         border.width: root.cardStyle ? 1 : 0
-        border.color: Qt.rgba(1, 1, 1, 0.12)
+        border.color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.12)
 
         ColumnLayout {
             id: form
@@ -112,7 +114,7 @@ Item {
                 Layout.maximumWidth: form.width
                 elide: Text.ElideRight
                 text: root.showUsernamePrompt ? i18nd("plasma_login", "Type in Username and Password") : userList.selectedRealName
-                color: "#FFFFFF"
+                color: root.ink
                 font.family: "Inter"
                 font.weight: Font.DemiBold
                 font.pixelSize: root.showUsernamePrompt ? 18 : 22
@@ -147,7 +149,7 @@ Item {
                                 anchors.fill: parent
                                 name: chip.model.realName || chip.model.name
                                 source: chip.model.icon || ""
-                                fill: Qt.rgba(1, 1, 1, 0.18)
+                                fill: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.18)
                                 opacity: userList.currentIndex === chip.index || chip.hovered ? 1 : 0.7
                             }
                         }
@@ -171,9 +173,9 @@ Item {
                 leftPadding: 16
                 background: Rectangle {
                     radius: 12
-                    color: Qt.rgba(1, 1, 1, 0.10)
+                    color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.10)
                     border.width: userNameInput.activeFocus ? 2 : 1
-                    border.color: userNameInput.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(1, 1, 1, 0.22)
+                    border.color: userNameInput.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.22)
                 }
                 onAccepted: if (root.loginScreenUiVisible) passwordBox.forceActiveFocus()
             }
@@ -194,9 +196,9 @@ Item {
                     leftPadding: 16
                     background: Rectangle {
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.10)
+                        color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.10)
                         border.width: passwordBox.activeFocus ? 2 : 1
-                        border.color: passwordBox.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(1, 1, 1, 0.22)
+                        border.color: passwordBox.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.22)
                     }
                     onAccepted: if (root.loginScreenUiVisible) root.startLogin()
                     Keys.onEscapePressed: mainStack.currentItem.forceActiveFocus()
@@ -241,7 +243,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: root.notificationMessage
-                color: Qt.rgba(1, 1, 1, 0.9)
+                color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.9)
                 font.family: "Inter"
                 font.pixelSize: 13
             }

@@ -21,6 +21,8 @@ import "../common" as Ro
 
 SessionManagementScreen {
     id: sessionManager
+    // Açık renk düzeninde koyu lacivert, koyuda beyaz yazı
+    readonly property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     property alias passwordInputVisible: passwordBox.visible
     readonly property alias mainPasswordBox: passwordBox
@@ -104,7 +106,7 @@ SessionManagementScreen {
             radius: 24
             color: card ? Qt.rgba(0.12, 0.125, 0.13, 0.62) : "transparent"
             border.width: card ? 1 : 0
-            border.color: Qt.rgba(1, 1, 1, 0.12)
+            border.color: Qt.rgba(sessionManager.ink.r, sessionManager.ink.g, sessionManager.ink.b, 0.12)
         }
 
         ColumnLayout {
@@ -126,7 +128,7 @@ SessionManagementScreen {
                 Layout.maximumWidth: form.width
                 elide: Text.ElideRight
                 text: userList.selectedRealName
-                color: "#FFFFFF"
+                color: sessionManager.ink
                 font.family: "Inter"
                 font.weight: Font.DemiBold
                 font.pixelSize: 22
@@ -161,7 +163,7 @@ SessionManagementScreen {
                                 anchors.fill: parent
                                 name: chip.model.realName || chip.model.name
                                 source: chip.model.icon || ""
-                                fill: Qt.rgba(1, 1, 1, 0.18)
+                                fill: Qt.rgba(sessionManager.ink.r, sessionManager.ink.g, sessionManager.ink.b, 0.18)
                                 opacity: userList.currentIndex === chip.index || chip.hovered ? 1 : 0.7
                             }
                         }
@@ -189,9 +191,9 @@ SessionManagementScreen {
                     leftPadding: 16
                     background: Rectangle {
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.10)
+                        color: Qt.rgba(sessionManager.ink.r, sessionManager.ink.g, sessionManager.ink.b, 0.10)
                         border.width: passwordBox.activeFocus ? 2 : 1
-                        border.color: passwordBox.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(1, 1, 1, 0.22)
+                        border.color: passwordBox.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(sessionManager.ink.r, sessionManager.ink.g, sessionManager.ink.b, 0.22)
                     }
                     onAccepted: if (sessionManager.lockScreenUiVisible) sessionManager.startLogin()
                     Keys.onEscapePressed: mainStack.currentItem.forceActiveFocus()
@@ -238,7 +240,7 @@ SessionManagementScreen {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: notificationMessage
-                color: Qt.rgba(1, 1, 1, 0.9)
+                color: Qt.rgba(sessionManager.ink.r, sessionManager.ink.g, sessionManager.ink.b, 0.9)
                 font.family: "Inter"
                 font.pixelSize: 13
             }

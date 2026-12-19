@@ -26,7 +26,19 @@ Item {
     // Deneme kipinde (--test) güç düğmelerinin hepsi gösterilir, görünüm denetlenebilsin
     readonly property bool testMode: Qt.application.arguments.indexOf("--test") !== -1
 
-    Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+    // Renk düzeni açık mı: pencere kümesinden okunur (Complementary hep koyudur)
+    Item {
+        id: schemeProbe
+        // visible: false olursa Kirigami teması bağlanmaz
+        width: 0
+        height: 0
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
+        readonly property color bg: Kirigami.Theme.backgroundColor
+    }
+    readonly property bool lightScheme: Kirigami.ColorUtils.brightnessForColor(schemeProbe.bg) === Kirigami.ColorUtils.Light
+
+    Kirigami.Theme.colorSet: lightScheme ? Kirigami.Theme.Window : Kirigami.Theme.Complementary
     Kirigami.Theme.inherit: false
 
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
@@ -73,7 +85,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.card && !root.dawn
-        color: Qt.rgba(0, 0, 0, loginScreenRoot.uiVisible ? 0.28 : 0.12)
+        color: Qt.rgba(0, 0, 0, root.lightScheme ? 0 : (loginScreenRoot.uiVisible ? 0.28 : 0.12))
         Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration } }
     }
 
@@ -99,16 +111,6 @@ Item {
         onPressed: PlasmaLogin.GreeterState.activateWindow(Window.window)
         onPositionChanged: PlasmaLogin.GreeterState.activateWindow(Window.window)
 
-        Image {
-            source: Qt.resolvedUrl("assets/ro-asd-logo-white.png")
-            sourceSize.height: 88
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: 32
-            height: 64
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-        }
 
         RoClock {
             id: clock

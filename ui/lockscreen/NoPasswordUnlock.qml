@@ -5,6 +5,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 import org.kde.plasma.components as PlasmaComponents3
 
@@ -12,6 +13,9 @@ import org.kde.breeze.components
 import "../common" as Ro
 
 SessionManagementScreen {
+    id: noPasswordRoot
+    // Açık renk düzeninde koyu lacivert, koyuda beyaz yazı
+    readonly property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
     focus: true
 
     ColumnLayout {
@@ -29,7 +33,7 @@ SessionManagementScreen {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: userListModel.count > 0 ? userListModel.get(0).realName : ""
-            color: "#FFFFFF"
+            color: noPasswordRoot.ink
             font.family: "Inter"
             font.weight: Font.DemiBold
             font.pixelSize: 22
