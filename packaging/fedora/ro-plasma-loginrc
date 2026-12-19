@@ -1,2 +1,8 @@
 [General]
 Card=false
+ShowNetwork=true
+ShowVolume=true
+ShowNotifications=true
+NotificationContent=hidden
+NotificationApps=
+NotificationBlockedApps=

@@ -1,0 +1,144 @@
+// SPDX-FileCopyrightText: Project Ro-ASD
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtCore
+
+// Ro ekran ayarları: önce kullanıcının dosyası, sonra /etc/xdg, en son varsayılan true.
+Item {
+    id: root
+    visible: false
+
+    // Giriş ekranında boş kalır; yalnız /etc/xdg/ro-plasma-loginrc okunur
+    property url userFile: ""
+    readonly property url systemFile: "file:///etc/xdg/ro-plasma-loginrc"
+    // Not: QSettings INI'de [General] kök gruptur; category "General" ise "[%General]" arar.
+    // Bu yüzden category boş bırakılır.
+
+    // sync() sonrası değerlerin yeniden okunması için
+    property int _revision: 0
+
+    function parseBool(settings, key) {
+        if (!settings) {
+            return undefined;
+        }
+        const raw = settings.value(key, "");
+        if (raw === undefined || raw === null) {
+            return undefined;
+        }
+        const text = String(raw).trim().toLowerCase();
+        if (text === "") {
+            return undefined;
+        }
+        if (text === "true" || text === "1" || text === "yes" || text === "on") {
+            return true;
+        }
+        if (text === "false" || text === "0" || text === "no" || text === "off") {
+            return false;
+        }
+        return undefined;
+    }
+
+    function readBool(key) {
+        root._revision;
+        const user = root.parseBool(userSettingsLoader.item, key);
+        if (user !== undefined) {
+            return user;
+        }
+        const system = root.parseBool(systemSettings, key);
+        return system !== undefined ? system : true;
+    }
+
+    function parseString(settings, key) {
+        if (!settings) {
+            return undefined;
+        }
+        const raw = settings.value(key, "");
+        if (raw === undefined || raw === null) {
+            return undefined;
+        }
+        const text = String(raw).trim();
+        return text === "" ? undefined : text;
+    }
+
+    function readString(key) {
+        root._revision;
+        const user = root.parseString(userSettingsLoader.item, key);
+        if (user !== undefined) {
+            return user;
+        }
+        const system = root.parseString(systemSettings, key);
+        return system !== undefined ? system : "";
+    }
+
+    function parseStringList(settings, key) {
+        if (!settings) {
+            return undefined;
+        }
+        const raw = settings.value(key, "");
+        if (raw === undefined || raw === null) {
+            return undefined;
+        }
+        let values = [];
+        if (Array.isArray(raw) || (typeof raw === "object" && typeof raw.length === "number")) {
+            // QSettings virgüllü değeri QStringList olarak verir (JS dizisi değil, dizi benzeri)
+            for (let i = 0; i < raw.length; ++i) {
+                values.push(raw[i]);
+            }
+        } else if (typeof raw === "string") {
+            if (raw.trim() === "") {
+                return undefined;
+            }
+            values = raw.split(",");
+        } else {
+            values = [String(raw)];
+        }
+        const result = [];
+        for (let i = 0; i < values.length; ++i) {
+            const item = String(values[i]).trim();
+            if (item !== "" && result.indexOf(item) === -1) {
+                result.push(item);
+            }
+        }
+        return result;
+    }
+
+    function readStringList(key) {
+        root._revision;
+        const user = root.parseStringList(userSettingsLoader.item, key);
+        if (user !== undefined) {
+            return user;
+        }
+        const system = root.parseStringList(systemSettings, key);
+        return system !== undefined ? system : [];
+    }
+
+    readonly property bool showNetwork: readBool("ShowNetwork")
+    readonly property bool showVolume: readBool("ShowVolume")
+    readonly property bool showNotifications: readBool("ShowNotifications")
+    readonly property string notificationContent: {
+        const value = readString("NotificationContent").toLowerCase();
+        return (value === "hidden" || value === "summary" || value === "full") ? value : "hidden";
+    }
+    readonly property var notificationApps: readStringList("NotificationApps")
+    readonly property var notificationBlockedApps: readStringList("NotificationBlockedApps")
+
+    Loader {
+        id: userSettingsLoader
+        active: root.userFile.toString() !== ""
+        // Kullanıcı dosyası ayrı yüklenir; yüklenince değerleri yeniden oku
+        onLoaded: root._revision++
+        sourceComponent: Settings {
+            location: root.userFile
+            category: ""
+        }
+    }
+
+    Settings {
+        id: systemSettings
+        location: root.systemFile
+        category: ""
+    }
+
+    // Bağlamalar Settings hazır olmadan değerlendirilir; hazır olunca yeniden oku
+    Component.onCompleted: root._revision++
+}

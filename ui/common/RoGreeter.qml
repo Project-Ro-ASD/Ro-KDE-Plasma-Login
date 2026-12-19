@@ -120,6 +120,20 @@ Item {
             timeSize: 96
         }
 
+        // Sağ üstte yalnız ağ durumu
+        RowLayout {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: 32
+            anchors.rightMargin: 32
+            opacity: loginScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+
+            RoNetworkStatus {
+                Layout.alignment: Qt.AlignVCenter
+            }
+        }
+
         QQC2.StackView {
             id: mainStack
             anchors.horizontalCenter: parent.horizontalCenter

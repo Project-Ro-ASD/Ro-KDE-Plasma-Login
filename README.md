@@ -11,4 +11,5 @@ Ro-ASD giriş ekranı (plasma-login-manager) ve kilit ekranı (kscreenlocker) i�
 - `tools/`: deneme araçları (konteynerde ekran dışı çizim ve görüntü alma; `dev-0001-grab-hook.patch` yalnız deneme içindir,
   pakete girmez).
 
-Ayar: `/etc/xdg/ro-plasma-loginrc` (`[General] Card=false` varsayılan).
+Ayar: `/etc/xdg/ro-plasma-loginrc` (`[General] Card=false`, `ShowNetwork=true`, `ShowVolume=true`, `ShowNotifications=true`, `NotificationContent=hidden`, `NotificationApps=`, `NotificationBlockedApps=` varsayılan).
+`NotificationContent` `hidden`, `summary` veya `full` olabilir; `NotificationApps` / `NotificationBlockedApps` virgülle ayrılmış masaüstü girişi (`org.telegram.desktop`) ya da uygulama adlarıdır (`Telegram`); boş izin listesi tüm uygulamalara izin verir. Kullanıcı kendi değerlerini `~/.config/ro-plasma-loginrc` içine yazabilir; giriş ekranı yalnız `/etc/xdg` dosyasını okur. Bildirimler yalnız kilit ekranında ve kilitlendikten sonra gelenler gösterilir.
