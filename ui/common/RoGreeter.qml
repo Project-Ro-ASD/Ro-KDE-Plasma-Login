@@ -41,6 +41,36 @@ Item {
     Kirigami.Theme.colorSet: lightScheme ? Kirigami.Theme.Window : Kirigami.Theme.Complementary
     Kirigami.Theme.inherit: false
 
+    RoOptions {
+        id: options
+        userFile: ""
+    }
+
+    function greeterStatusX() {
+        const pos = options.statusPosition;
+        if (pos === "top-left" || pos === "bottom-left") {
+            return 32;
+        }
+        if (pos === "clock" && clock.visible) {
+            return Math.round(clock.x + (clock.width - greeterStatusRow.width) / 2);
+        }
+        return Math.round(loginScreenRoot.width - greeterStatusRow.width - 32);
+    }
+
+    function greeterStatusY() {
+        const pos = options.statusPosition;
+        if (pos === "bottom-left") {
+            return Math.round(loginScreenRoot.height - greeterStatusRow.height - 32);
+        }
+        if (pos === "bottom-right") {
+            return Math.round(actions.y - greeterStatusRow.height - 16);
+        }
+        if (pos === "clock" && clock.visible) {
+            return Math.round(clock.y + clock.height + 10);
+        }
+        return 32;
+    }
+
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
@@ -120,16 +150,20 @@ Item {
             timeSize: 96
         }
 
-        // Sağ üstte yalnız ağ durumu
+        // Ağ ve Bluetooth durumu; StatusPosition ile taşınabilir
         RowLayout {
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.topMargin: 32
-            anchors.rightMargin: 32
+            id: greeterStatusRow
+            x: root.greeterStatusX()
+            y: root.greeterStatusY()
+            spacing: 16
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
 
             RoNetworkStatus {
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            RoBluetoothStatus {
                 Layout.alignment: Qt.AlignVCenter
             }
         }

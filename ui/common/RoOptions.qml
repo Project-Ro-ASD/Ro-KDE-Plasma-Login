@@ -38,14 +38,18 @@ Item {
         return undefined;
     }
 
-    function readBool(key) {
+    function readBoolRaw(key) {
         root._revision;
         const user = root.parseBool(userSettingsLoader.item, key);
         if (user !== undefined) {
             return user;
         }
-        const system = root.parseBool(systemSettings, key);
-        return system !== undefined ? system : true;
+        return root.parseBool(systemSettings, key);
+    }
+
+    function readBool(key) {
+        const value = root.readBoolRaw(key);
+        return value !== undefined ? value : true;
     }
 
     function parseString(settings, key) {
@@ -113,11 +117,44 @@ Item {
     }
 
     readonly property bool showNetwork: readBool("ShowNetwork")
-    readonly property bool showVolume: readBool("ShowVolume")
+    readonly property bool showVolume: {
+        const value = readBoolRaw("ShowVolume");
+        return value !== undefined ? value : true;
+    }
+    readonly property bool showQuickSettings: {
+        const value = readBoolRaw("ShowQuickSettings");
+        return value !== undefined ? value : showVolume;
+    }
+    readonly property bool showBluetooth: readBool("ShowBluetooth")
     readonly property bool showNotifications: readBool("ShowNotifications")
     readonly property string notificationContent: {
         const value = readString("NotificationContent").toLowerCase();
         return (value === "hidden" || value === "summary" || value === "full") ? value : "hidden";
+    }
+    readonly property string notificationPosition: {
+        return readString("NotificationPosition").toLowerCase() === "left" ? "left" : "right";
+    }
+    readonly property string statusPosition: {
+        const value = readString("StatusPosition").toLowerCase();
+        if (value === "top-left" || value === "top-right" || value === "bottom-left" || value === "clock") {
+            return value;
+        }
+        return "bottom-right";
+    }
+    readonly property var quickSettings: {
+        const defaults = ["dnd", "wifi", "bluetooth", "airplane", "brightness"];
+        const source = readStringList("QuickSettings");
+        const result = [];
+        for (let i = 0; i < source.length; ++i) {
+            const parts = String(source[i]).split(",");
+            for (let j = 0; j < parts.length; ++j) {
+                const key = String(parts[j]).trim().toLowerCase();
+                if (key !== "" && result.indexOf(key) === -1) {
+                    result.push(key);
+                }
+            }
+        }
+        return result.length > 0 ? result : defaults;
     }
     readonly property var notificationApps: readStringList("NotificationApps")
     readonly property var notificationBlockedApps: readStringList("NotificationBlockedApps")

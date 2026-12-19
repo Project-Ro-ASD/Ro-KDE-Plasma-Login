@@ -2,7 +2,12 @@
 Card=false
 ShowNetwork=true
 ShowVolume=true
+ShowQuickSettings=true
 ShowNotifications=true
+NotificationPosition=right
+StatusPosition=bottom-right
+ShowBluetooth=true
+QuickSettings=dnd,wifi,bluetooth,airplane,brightness
 NotificationContent=hidden
 NotificationApps=
 NotificationBlockedApps=
