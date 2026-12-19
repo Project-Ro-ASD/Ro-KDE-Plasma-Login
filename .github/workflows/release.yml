@@ -102,10 +102,11 @@ jobs:
           cp packaging/fedora/ro-plasma-loginrc "$TOPDIR/SOURCES/"
 
           # Source0 has the layout of the GitHub tag archive; it is made from the checked-out
-          # commit so that a dry run builds before the tag exists (on a tag push HEAD is the tag).
+          # tree so that a dry run builds before the tag exists (on a tag push the tree is the tag).
+          # The container checkout may have no .git, so this uses tar rather than git archive.
           VERSION="$(awk '/^Version:/ { print $2; exit }' packaging/fedora/ro-plasma-login.spec)"
-          git archive --format=tar.gz --prefix="Ro-KDE-Plasma-Login-${VERSION}/" \
-            -o "$TOPDIR/SOURCES/ro-plasma-login-${VERSION}.tar.gz" HEAD
+          tar -czf "$TOPDIR/SOURCES/ro-plasma-login-${VERSION}.tar.gz" --exclude=.git \
+            --transform "s#^\\.#Ro-KDE-Plasma-Login-${VERSION}#" .
 
           dnf builddep -y "$TOPDIR/SPECS/ro-plasma-login.spec"
 

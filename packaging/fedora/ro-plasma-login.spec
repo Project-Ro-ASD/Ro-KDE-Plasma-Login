@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.0
+Version:        0.1.1
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -57,6 +57,9 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.1-1.roasd1
+- First release; the release workflow builds Source0 from the checked-out tree
+
 * Fri Dec 18 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.0-1.roasd1
 - First package: Ro login and lock screen QML UI for KDE Plasma 6
   Installs common, greeter, and lockscreen under /usr/share/ro-plasma-login/
