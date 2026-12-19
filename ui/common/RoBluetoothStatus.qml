@@ -6,7 +6,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 import org.kde.bluezqt as BluezQt
 
-// Bluetooth durumu: bağlı cihaz varsa adı/sayısı, yoksa soluk simge; adaptör yoksa gizli.
+// Bluetooth durumu: yalnızca açıkken gösterilir; bağlı cihaz varsa adı/sayısı, kapalıysa ya da adaptör yoksa gizli.
 RowLayout {
     id: root
 
@@ -31,15 +31,15 @@ RowLayout {
         }
         return String(device.friendlyName || device.name || device.remoteName || "");
     }
-    readonly property string iconName: enabled ? "network-bluetooth-activated-symbolic" : "bluetooth-disabled-symbolic"
-    readonly property bool dimmed: !enabled || connectedCount === 0
+    readonly property string iconName: "network-bluetooth-activated-symbolic"
+    readonly property bool dimmed: connectedCount === 0
 
     RoOptions {
         id: options
         userFile: root.userFile
     }
 
-    visible: options.showBluetooth && root.available
+    visible: options.showBluetooth && root.available && root.enabled
     spacing: Math.round(root.textSize * 0.4)
 
     Kirigami.Icon {

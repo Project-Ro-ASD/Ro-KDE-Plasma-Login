@@ -228,12 +228,12 @@ Item {
             }
         }
 
-        // Güç ve kullanıcı menüsü: sağ altta tek yuvarlak düğme
+        // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun (ve pilin) üstünde tek yuvarlak düğme
         RoPowerMenu {
             id: actions
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-            anchors.bottom: parent.bottom
+            anchors.bottom: footer.top
             anchors.bottomMargin: 32
             anchors.right: parent.right
             anchors.rightMargin: 32

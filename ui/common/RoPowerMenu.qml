@@ -13,7 +13,7 @@ Item {
     property real iconSize: 22
     // Girdiler: { icon, text, visible, action }; { separator: true } bu görünümde yok sayılır
     property var entries: []
-    readonly property bool opened: strip.opened
+    readonly property bool opened: _stripOpen
 
     implicitWidth: powerButton.implicitWidth
     implicitHeight: powerButton.implicitHeight
@@ -22,6 +22,7 @@ Item {
         return !!entry && !entry.separator && entry.visible !== false;
     }
 
+    property bool _stripOpen: false
     // Klavyeyle açıldıysa ilk düğmede odak halkası görünür, fareyle açıldıysa görünmez
     property bool _openedByKeyboard: false
 
@@ -29,14 +30,36 @@ Item {
         root._openedByKeyboard = byKeyboard === true;
         for (let i = 0; i < root.entries.length; i++) {
             if (isEntryVisible(root.entries[i])) {
-                strip.open();
+                if (root._stripOpen) {
+                    return;
+                }
+                root._stripOpen = true;
+                closeAnim.stop();
+                openAnim.restart();
+                root._focusFirstVisible();
+                return;
+            }
+        }
+    }
+
+    function _focusFirstVisible() {
+        for (let i = 0; i < buttons.count; i++) {
+            const b = buttons.itemAt(i);
+            if (b && b.visible) {
+                b.forceActiveFocus(root._openedByKeyboard ? Qt.TabFocusReason : Qt.PopupFocusReason);
                 return;
             }
         }
     }
 
     function close() {
-        strip.close();
+        if (!root._stripOpen) {
+            return;
+        }
+        root._stripOpen = false;
+        openAnim.stop();
+        closeAnim.restart();
+        powerButton.forceActiveFocus(Qt.PopupFocusReason);
     }
 
     // Girdide confirm varsa ({ now, countdown(n) }) Plasma'nın kapatma ekranı gibi 30 saniyelik
@@ -45,7 +68,7 @@ Item {
     property int _remaining: 0
 
     function trigger(entry) {
-        strip.close();
+        root.close();
         if (!entry) {
             return;
         }
@@ -68,59 +91,76 @@ Item {
         }
     }
 
+    // Dışarı tıklayınca şeridi kapat (kök öğe ekran boyutundaki üst öğenin tümünü kaplar)
+    MouseArea {
+        id: outsideCatcher
+        z: -1
+        visible: root._stripOpen
+        enabled: root._stripOpen
+        x: -root.x
+        y: -root.y
+        width: root.parent ? root.parent.width : 0
+        height: root.parent ? root.parent.height : 0
+        acceptedButtons: Qt.AllButtons
+        onPressed: mouse => {
+            mouse.accepted = false;
+            root.close();
+        }
+    }
+
     RoRoundButton {
         id: powerButton
         anchors.fill: parent
         showLabel: false
         diameter: root.diameter
         iconSize: root.iconSize
-        icon.name: strip.opened ? "window-close" : "system-shutdown"
-        text: strip.opened ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Cancel") : i18nd("plasma_login", "Shut Down")
-        onClicked: strip.opened ? strip.close() : root.open()
+        icon.name: root.opened ? "window-close" : "system-shutdown"
+        text: root.opened ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Cancel") : i18nd("plasma_login", "Shut Down")
+        onClicked: root.opened ? root.close() : root.open()
         Keys.onReturnPressed: root.open(true)
         Keys.onEnterPressed: root.open(true)
         Keys.onSpacePressed: root.open(true)
+        Keys.onEscapePressed: event => {
+            if (root.opened) {
+                root.close();
+                event.accepted = true;
+            } else {
+                event.accepted = false;
+            }
+        }
     }
 
-    QQC2.Popup {
+    // Popup yerine doğrudan güç düğmesinin soluna çıpalı şerit: genişlik ne zaman değişirse
+    // değişsin sağ kenarı her zaman düğmenin solunda kalır.
+    Item {
         id: strip
-        parent: powerButton
-        // Şeridin sağ kenarı güç düğmesinin solunda, düğmelerin üst kenarı onunla aynı hizada
-        x: -width - spacingToButton
-        y: 0
-        readonly property real spacingToButton: 14
-        padding: 0
-        modal: false
-        // Ayrı pencere değil, sahnenin içinde: kilit ekranında ve giriş ekranında konum aynı kalsın
-        popupType: QQC2.Popup.Item
-        focus: true
-        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
-        background: null
+        anchors.right: powerButton.left
+        anchors.rightMargin: 14
+        anchors.top: powerButton.top
+        width: row.width
+        height: row.height
+        visible: root._stripOpen || closeAnim.running
+        opacity: 0
 
-        // Açılışta yalnız içerik kayar; x'e animasyon yazılırsa genişlik henüz hesaplanmadan konum
-        // sabitleniyor, şerit sağa taşıp güç düğmesinin üstüne itiliyordu.
-        enter: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
-                NumberAnimation { target: slide; property: "x"; from: 24; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
-            }
-        }
-        exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Kirigami.Units.shortDuration }
+        Keys.onEscapePressed: event => {
+            root.close();
+            event.accepted = true;
         }
 
-        onOpened: {
-            for (let i = 0; i < buttons.count; i++) {
-                const b = buttons.itemAt(i);
-                if (b && b.visible) {
-                    b.forceActiveFocus(root._openedByKeyboard ? Qt.TabFocusReason : Qt.PopupFocusReason);
-                    return;
-                }
-            }
+        ParallelAnimation {
+            id: openAnim
+            NumberAnimation { target: strip; property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+            NumberAnimation { target: slide; property: "x"; from: 24; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
         }
-        onClosed: powerButton.forceActiveFocus(Qt.PopupFocusReason)
+        NumberAnimation {
+            id: closeAnim
+            target: strip
+            property: "opacity"
+            to: 0
+            duration: Kirigami.Units.shortDuration
+        }
 
-        contentItem: Row {
+        Row {
             id: row
             spacing: 4
             transform: Translate { id: slide }

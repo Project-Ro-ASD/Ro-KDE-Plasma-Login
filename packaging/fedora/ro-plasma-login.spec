@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.8
+Version:        0.1.9
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -60,6 +60,12 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.9-1.roasd1
+- Login screen: power button moved above the footer so it no longer overlaps the battery
+- Power strip is anchored to the left of the power button instead of a Popup; buttons no
+  longer land on top of the close button or run off the screen edge
+- Bluetooth is shown only while it is on (the missing bluetooth-disabled-symbolic icon is gone)
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.8-1.roasd1
 - Lock screen: status row above the battery (Do Not Disturb, airplane mode, Bluetooth,
   network, sound); clicking it opens quick settings with volume, brightness and toggles
