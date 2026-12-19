@@ -4,7 +4,7 @@ name: Release plasma-login-manager
 # with the Ro greeter loader (patches/plasma-login-manager/). Component
 # "ro-plasma-login-manager" in Ro-Infrastructure, tag_prefix "plasma-login-manager-v".
 # Tag plasma-login-manager-v<Version>-<Release> of the generated spec, e.g.
-# plasma-login-manager-v6.8.4-1.roasd1 -> plasma-login-manager-6.8.4-1.roasd1.fc44.
+# plasma-login-manager-v6.8.4-1.roasd2 -> plasma-login-manager-6.8.4-1.roasd2.fc44.
 # The publish job follows Project-Ro-ASD/Ro-KDE-Dolphin's release.yml.
 
 on:
@@ -146,8 +146,8 @@ jobs:
           set -euo pipefail
           mapfile -t RPMS < <(find bundle -maxdepth 1 -type f -name '*.rpm' -printf '%f\n' | sort)
           printf '%s\n' "${RPMS[@]}"
-          [[ "${#RPMS[@]}" -eq 2 ]]
-          [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.x86_64\.rpm$')" -eq 1 ]]
+          [[ "${#RPMS[@]}" -eq 3 ]]
+          [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.x86_64\.rpm$')" -eq 2 ]]
           [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.src\.rpm$')" -eq 1 ]]
           if printf '%s\n' "${RPMS[@]}" | grep -qE 'debuginfo|debugsource'; then exit 1; fi
           if find bundle -maxdepth 1 -type f -name '*.rpm' | grep -qE '/.*(fc4[0-3]|fc45).*\.rpm$'; then exit 1; fi

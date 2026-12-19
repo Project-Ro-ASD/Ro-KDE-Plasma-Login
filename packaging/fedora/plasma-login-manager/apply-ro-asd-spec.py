@@ -7,7 +7,7 @@ Adds only:
   - our patch (patches/plasma-login-manager/0001-ro-greeter-loader.patch)
   - Requires: ro-plasma-login
   - Provides: ro-plasma-login-loader = 1
-  - the roasd1 release tag and a changelog entry
+  - the roasdN release tag and a changelog entry
 Fedora's own build steps, file list and dependencies are left untouched.
 The spec is edited in place; run it on a fresh copy of Fedora's spec.
 """
@@ -17,7 +17,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-RELEASE_TAG = "roasd1"
+RELEASE_TAG = "roasd2"
 PATCH_DIR = ROOT / "patches" / "plasma-login-manager"
 
 
@@ -46,7 +46,7 @@ def main():
     if not patches:
         sys.exit("no patches found in patches/plasma-login-manager")
 
-    # Bump Release: 1%{?dist} -> 1.roasd1%{?dist}
+    # Bump Release: 1%{?dist} -> 1.roasdN%{?dist}
     spec, n = re.subn(r"^(Release:\s*)(\d+)(%\{\?dist\})$", rf"\g<1>\g<2>.{RELEASE_TAG}\g<3>",
                       spec, count=1, flags=re.M)
     if n != 1:
@@ -80,7 +80,7 @@ def main():
     version = re.search(r"^Version:\s*(\S+)", spec, re.M)[1]
     release = re.search(r"^Release:\s*(\S+?)%\{\?dist\}", spec, re.M)[1]
     entry = (f"* {rpm_date()} Ro-ASD Maintainers <maintainers@project-ro-asd.org> - {version}-{release}\n"
-             "- Ro-ASD rebuild: greeter loader (Ro-KDE-Plasma-Login)\n\n")
+             "- Ro-ASD rebuild: greeter loader, /etc/locale.conf quotes stripped (Ro-KDE-Plasma-Login)\n\n")
     spec = replace_once(spec, "%changelog\n", "%changelog\n" + entry)
 
     spec_path.write_text(spec)

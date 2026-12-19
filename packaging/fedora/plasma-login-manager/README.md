@@ -2,7 +2,7 @@
 
 Ro-ASD rebuilds Fedora's `plasma-login-manager` with the Ro greeter loader patch.
 Package names stay Fedora's; the release carries a `.roasdN` tag, e.g.
-`plasma-login-manager-6.8.4-1.roasd1.fc44`.
+`plasma-login-manager-6.8.4-1.roasd2.fc44`.
 Without `ro-plasma-login` installed the loader does nothing.
 
 - `plasma-login-manager.spec.fedora`: Fedora's unmodified spec of the baseline
