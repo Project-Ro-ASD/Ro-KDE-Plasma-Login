@@ -155,7 +155,10 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          dnf install -y release-rpms/ro-plasma-login-[0-9]*.noarch.rpm
+          # ro-theme comes from the Ro repository, which this container does not have; the
+          # dependency is checked on the package instead; the files are what this test is about.
+          rpm -q --requires -p release-rpms/ro-plasma-login-[0-9]*.noarch.rpm | grep -qx ro-theme
+          rpm -i --nodeps release-rpms/ro-plasma-login-[0-9]*.noarch.rpm
           rpm -q ro-plasma-login
           # Verify the installed files exist
           test -d /usr/share/ro-plasma-login/common
