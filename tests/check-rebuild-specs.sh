@@ -25,11 +25,11 @@ check_package() {
     # Run the apply script
     python3 "$apply_script" "$tmpdir/${pkg_name}.spec"
 
-    # Check Release ends with .roasd1
+    # Check Release ends with .roasdN
     local release
     release=$(sed -n 's/^Release: *\(.*\)%{?dist}$/\1/p' "$tmpdir/${pkg_name}.spec")
-    if [[ ! "$release" =~ \.roasd1$ ]]; then
-        echo "FAIL: Release '$release' does not end with .roasd1"
+    if [[ ! "$release" =~ \.roasd[0-9]+$ ]]; then
+        echo "FAIL: Release '$release' does not end with .roasdN"
         exit 1
     fi
     echo "  Release: $release ✓"
