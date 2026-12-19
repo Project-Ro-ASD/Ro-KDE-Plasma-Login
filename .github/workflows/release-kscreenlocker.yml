@@ -93,7 +93,7 @@ jobs:
               [[ "$(basename "$f")" == "$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.src.rpm' "$f")" ]]
             else
               [[ "$(basename "$f")" == "$(rpm -qp --qf '%{NVRA}.rpm' "$f")" ]]
-              [[ "$(rpm -qp --qf '%{NAME}' "$f")" == kscreenlocker ]]
+              [[ "$(rpm -qp --qf '%{NAME}' "$f")" =~ ^(kscreenlocker|kscreenlocker-devel)$ ]]
             fi
             [[ "$(rpm -qp --qf '%{VERSION}' "$f")" == "${RPM_VERSION}" ]]
             [[ "$(rpm -qp --qf '%{RELEASE}' "$f")" =~ ^[0-9]+\.roasd[0-9]+\.fc44$ ]]

@@ -87,13 +87,13 @@ jobs:
         run: |
           set -euo pipefail
           ls release-rpms
-          [[ "$(find release-rpms -name '*.rpm' | wc -l)" == 2 ]]
+          [[ "$(find release-rpms -name '*.rpm' | wc -l)" == 3 ]]
           for f in release-rpms/*.rpm; do
             if [[ "$f" == *.src.rpm ]]; then
               [[ "$(basename "$f")" == "$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.src.rpm' "$f")" ]]
             else
               [[ "$(basename "$f")" == "$(rpm -qp --qf '%{NVRA}.rpm' "$f")" ]]
-              [[ "$(rpm -qp --qf '%{NAME}' "$f")" == plasma-login-manager ]]
+              [[ "$(rpm -qp --qf '%{NAME}' "$f")" =~ ^(plasma-login-manager|kcm-plasmalogin)$ ]]
             fi
             [[ "$(rpm -qp --qf '%{VERSION}' "$f")" == "${RPM_VERSION}" ]]
             [[ "$(rpm -qp --qf '%{RELEASE}' "$f")" =~ ^[0-9]+\.roasd[0-9]+\.fc44$ ]]

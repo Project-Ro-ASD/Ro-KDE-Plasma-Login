@@ -101,10 +101,11 @@ jobs:
           cp packaging/fedora/ro-plasma-login.spec "$TOPDIR/SPECS/ro-plasma-login.spec"
           cp packaging/fedora/ro-plasma-loginrc "$TOPDIR/SOURCES/"
 
-          # Source0 is the GitHub archive: expand the macros
+          # Source0 has the layout of the GitHub tag archive; it is made from the checked-out
+          # commit so that a dry run builds before the tag exists (on a tag push HEAD is the tag).
           VERSION="$(awk '/^Version:/ { print $2; exit }' packaging/fedora/ro-plasma-login.spec)"
-          SOURCE0="ro-plasma-login-${VERSION}.tar.gz"
-          spectool -g -C "$TOPDIR/SOURCES" -S "$TOPDIR/SPECS/ro-plasma-login.spec"
+          git archive --format=tar.gz --prefix="Ro-KDE-Plasma-Login-${VERSION}/" \
+            -o "$TOPDIR/SOURCES/ro-plasma-login-${VERSION}.tar.gz" HEAD
 
           dnf builddep -y "$TOPDIR/SPECS/ro-plasma-login.spec"
 
@@ -114,18 +115,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          EXTRA=()
-          if [[ "${DRY_RUN}" == "true" ]]; then
-            # ccache via CMake's compiler launcher (rpmbuild keeps the environment).
-            export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache" CCACHE_BASEDIR="$HOME/rpmbuild/BUILD"
-            export CCACHE_MAXSIZE=2G CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
-            ccache -z
-            # Test builds skip the debuginfo split; Ro-Repo never takes debuginfo packages.
-            EXTRA+=(--define "debug_package %{nil}")
-          fi
-          rpmbuild -ba --define "_topdir $HOME/rpmbuild" --define "dist .fc44" "${EXTRA[@]}" \
+          rpmbuild -ba --define "_topdir $HOME/rpmbuild" --define "dist .fc44" \
             "$HOME/rpmbuild/SPECS/ro-plasma-login.spec"
-          if [[ "${DRY_RUN}" == "true" ]]; then ccache -s; fi
 
       - name: Collect and validate the exact package set
         env:
