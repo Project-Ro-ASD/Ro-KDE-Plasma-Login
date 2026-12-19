@@ -395,13 +395,15 @@ Item {
 
                 actionItems: []
 
-                Loader {
-                    Layout.topMargin: Kirigami.Units.smallSpacing // some distance to the password field
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: item ? item.implicitHeight : 0
-                    active: config.showMediaControls
-                    source: "MediaControls.qml"
-                }
+                formExtras: [
+                    Loader {
+                        Layout.topMargin: Kirigami.Units.smallSpacing // some distance to the password field
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: item ? item.implicitHeight : 0
+                        active: config.showMediaControls
+                        source: "MediaControls.qml"
+                    }
+                ]
             }
         }
 

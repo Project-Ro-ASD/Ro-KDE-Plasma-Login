@@ -25,6 +25,8 @@ SessionManagementScreen {
     readonly property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     property alias passwordInputVisible: passwordBox.visible
+    // Formun altına eklenecek öğeler (kilit ekranında medya denetimleri)
+    property alias formExtras: formExtrasColumn.data
     readonly property alias mainPasswordBox: passwordBox
     property bool lockScreenUiVisible: false
     property alias showPassword: passwordBox.showPassword
@@ -244,6 +246,23 @@ SessionManagementScreen {
                 font.family: "Inter"
                 font.pixelSize: 13
             }
+
+            // Parmak izi / akıllı kart ipuçları ve medya denetimleri formun içinde, parola kutusunun altında;
+            // SessionManagementScreen'in kendi sütununda Ro formunun üstüne biniyorlardı.
+            FailableLabel {
+                kind: ScreenLocker.Authenticator.Fingerprint
+                label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your fingerprint on the reader)")
+            }
+            FailableLabel {
+                kind: ScreenLocker.Authenticator.Smartcard
+                label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your smartcard)")
+            }
+
+            ColumnLayout {
+                id: formExtrasColumn
+                Layout.fillWidth: true
+                spacing: 0
+            }
         }
     }
 
@@ -283,14 +302,6 @@ SessionManagementScreen {
         }
     }
 
-    FailableLabel {
-        kind: ScreenLocker.Authenticator.Fingerprint
-        label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your fingerprint on the reader)")
-    }
-    FailableLabel {
-        kind: ScreenLocker.Authenticator.Smartcard
-        label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your smartcard)")
-    }
 
     // StackView properties for transitions
     QQC2.StackView.onStatusChanged: {
