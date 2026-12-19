@@ -4,113 +4,44 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-// Ro güç menüsü: tek yuvarlak düğmeden açılan cam menü (uyku, yeniden başlat, kapat, kullanıcı).
+// Ro güç düğmesi: basınca solunda etiketli yuvarlak düğmeler açılır (uyku, yeniden başlat,
+// kapat, kullanıcı); güç düğmesi kapatma düğmesine döner. Esc, × ya da dışarı tıklamak kapatır.
 Item {
     id: root
-    // Açık renk düzeninde koyu lacivert, koyuda beyaz yazı
-    readonly property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     property real diameter: 48
     property real iconSize: 22
-    // Giriş listesi: { icon, text, visible, action } veya { separator: true }
+    // Girdiler: { icon, text, visible, action }; { separator: true } bu görünümde yok sayılır
     property var entries: []
-    readonly property bool opened: menu.opened
+    readonly property bool opened: strip.opened
 
     implicitWidth: powerButton.implicitWidth
     implicitHeight: powerButton.implicitHeight
-
-    function open() {
-        if (!hasVisibleEntries()) {
-            return;
-        }
-        menu.open();
-    }
-
-    function close() {
-        menu.close();
-    }
-
-    function toggle() {
-        if (menu.opened) {
-            menu.close();
-        } else {
-            open();
-        }
-    }
 
     function isEntryVisible(entry) {
         return !!entry && !entry.separator && entry.visible !== false;
     }
 
-    function hasVisibleEntries() {
+    // Klavyeyle açıldıysa ilk düğmede odak halkası görünür, fareyle açıldıysa görünmez
+    property bool _openedByKeyboard: false
+
+    function open(byKeyboard) {
+        root._openedByKeyboard = byKeyboard === true;
         for (let i = 0; i < root.entries.length; i++) {
             if (isEntryVisible(root.entries[i])) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    function isSeparatorVisible(idx) {
-        const entry = root.entries[idx];
-        if (!entry || !entry.separator) {
-            return false;
-        }
-        let hasBefore = false;
-        for (let i = idx - 1; i >= 0; i--) {
-            if (root.entries[i] && root.entries[i].separator) {
-                break;
-            }
-            if (isEntryVisible(root.entries[i])) {
-                hasBefore = true;
-                break;
-            }
-        }
-        if (!hasBefore) {
-            return false;
-        }
-        for (let i = idx + 1; i < root.entries.length; i++) {
-            if (isEntryVisible(root.entries[i])) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    function firstVisibleIndex() {
-        for (let i = 0; i < root.entries.length; i++) {
-            if (isEntryVisible(root.entries[i])) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    function moveFocus(step) {
-        const count = root.entries.length;
-        if (count === 0) {
-            return;
-        }
-        let idx = menu.activeIndex < 0 ? (step > 0 ? -1 : 0) : menu.activeIndex;
-        for (let i = 0; i < count; i++) {
-            idx = (idx + step + count) % count;
-            if (isEntryVisible(root.entries[idx])) {
-                menu.activeIndex = idx;
+                strip.open();
                 return;
             }
         }
     }
 
-    function triggerEntry(idx) {
-        if (idx < 0 || idx >= root.entries.length) {
-            return;
-        }
-        const entry = root.entries[idx];
-        if (!isEntryVisible(entry)) {
-            return;
-        }
-        menu.close();
-        if (typeof entry.action === "function") {
+    function close() {
+        strip.close();
+    }
+
+    function trigger(entry) {
+        strip.close();
+        if (entry && typeof entry.action === "function") {
             entry.action();
         }
     }
@@ -121,126 +52,70 @@ Item {
         showLabel: false
         diameter: root.diameter
         iconSize: root.iconSize
-        icon.name: "system-shutdown"
-        text: "Power"
-        Accessible.name: "Power"
-        onClicked: root.toggle()
-        Keys.onReturnPressed: root.open()
-        Keys.onEnterPressed: root.open()
+        icon.name: strip.opened ? "window-close" : "system-shutdown"
+        text: strip.opened ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Cancel") : i18nd("plasma_login", "Shut Down")
+        onClicked: strip.opened ? strip.close() : root.open()
+        Keys.onReturnPressed: root.open(true)
+        Keys.onEnterPressed: root.open(true)
+        Keys.onSpacePressed: root.open(true)
     }
 
     QQC2.Popup {
-        id: menu
+        id: strip
         parent: powerButton
-        x: Math.round(powerButton.width - width)
-        y: -height - 8
-        padding: 6
+        // Şeridin sağ kenarı güç düğmesinin solunda, düğmelerin üst kenarı onunla aynı hizada
+        x: -width - spacingToButton
+        y: 0
+        readonly property real spacingToButton: 14
+        padding: 0
         modal: false
         focus: true
         closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
-        implicitWidth: Math.max(180, menuContent.implicitWidth + leftPadding + rightPadding)
-        implicitHeight: menuContent.implicitHeight + topPadding + bottomPadding
+        background: null
 
-        property int activeIndex: -1
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "x"; from: -strip.width + 24 - strip.spacingToButton; to: -strip.width - strip.spacingToButton; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+            }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Kirigami.Units.shortDuration }
+        }
 
         onOpened: {
-            activeIndex = root.firstVisibleIndex();
-            menuContent.forceActiveFocus();
+            for (let i = 0; i < buttons.count; i++) {
+                const b = buttons.itemAt(i);
+                if (b && b.visible) {
+                    b.forceActiveFocus(root._openedByKeyboard ? Qt.TabFocusReason : Qt.PopupFocusReason);
+                    return;
+                }
+            }
         }
-        onClosed: {
-            activeIndex = -1;
-            powerButton.forceActiveFocus(Qt.PopupFocusReason);
-        }
+        onClosed: powerButton.forceActiveFocus(Qt.PopupFocusReason)
 
-        background: Rectangle {
-            radius: 12
-            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.62)
-            border.width: 1
-            border.color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.12)
-        }
-
-        contentItem: Column {
-            id: menuContent
-            spacing: 2
-            focus: true
-
-            Keys.onUpPressed: root.moveFocus(-1)
-            Keys.onDownPressed: root.moveFocus(1)
-            Keys.onReturnPressed: root.triggerEntry(menu.activeIndex)
-            Keys.onEnterPressed: root.triggerEntry(menu.activeIndex)
-            Keys.onSpacePressed: root.triggerEntry(menu.activeIndex)
-            Keys.onEscapePressed: menu.close()
+        contentItem: Row {
+            id: row
+            spacing: 4
 
             Repeater {
+                id: buttons
                 model: root.entries
-                delegate: Item {
-                    id: itemDelegate
-                    required property int index
+                delegate: RoRoundButton {
                     required property var modelData
-
-                    readonly property bool isSep: !!modelData && !!modelData.separator
-                    readonly property bool shown: isSep
-                        ? root.isSeparatorVisible(index)
-                        : root.isEntryVisible(modelData)
-
-                    visible: shown
-                    implicitWidth: isSep ? 1 : (entryRow.implicitWidth + 24)
-                    implicitHeight: shown ? (isSep ? 9 : 36) : 0
-                    width: menuContent.width
-
-                    Rectangle {
-                        visible: itemDelegate.isSep
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        height: 1
-                        color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.14)
-                    }
-
-                    Rectangle {
-                        id: entryBg
-                        visible: !itemDelegate.isSep
-                        anchors.fill: parent
-                        radius: 8
-                        color: menu.activeIndex === itemDelegate.index
-                            ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.35)
-                            : "transparent"
-                        Behavior on color { ColorAnimation { duration: 100 } }
-
-                        Row {
-                            id: entryRow
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: parent.left
-                            anchors.leftMargin: 12
-                            spacing: 10
-
-                            Kirigami.Icon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 18
-                                height: 18
-                                source: (!itemDelegate.isSep && itemDelegate.modelData && itemDelegate.modelData.icon) ? itemDelegate.modelData.icon : ""
-                                color: root.ink
-                                isMask: true
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: (!itemDelegate.isSep && itemDelegate.modelData && itemDelegate.modelData.text) ? itemDelegate.modelData.text : ""
-                                color: root.ink
-                                font.family: "Inter"
-                                font.pixelSize: 14
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onEntered: menu.activeIndex = itemDelegate.index
-                            onClicked: root.triggerEntry(itemDelegate.index)
-                        }
-                    }
+                    visible: root.isEntryVisible(modelData)
+                    showLabel: true
+                    // Etiket uzunluğu ne olursa olsun düğmeler eşit aralıklı
+                    width: Math.max(implicitWidth, root.diameter * 1.9)
+                    diameter: root.diameter
+                    iconSize: root.iconSize
+                    icon.name: modelData && modelData.icon ? modelData.icon : ""
+                    text: modelData && modelData.text ? modelData.text : ""
+                    onClicked: root.trigger(modelData)
+                    Keys.onReturnPressed: root.trigger(modelData)
+                    Keys.onEnterPressed: root.trigger(modelData)
+                    Keys.onLeftPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
+                    Keys.onRightPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
                 }
             }
         }
