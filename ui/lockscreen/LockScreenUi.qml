@@ -571,7 +571,7 @@ Item {
         }
 
         // Pil güç düğmesinin sağında, aynı hizada
-        Battery {
+        Ro.RoBattery {
             id: battery
             anchors.right: parent.right
             anchors.rightMargin: 32

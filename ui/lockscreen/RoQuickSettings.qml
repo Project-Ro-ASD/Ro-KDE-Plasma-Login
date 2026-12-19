@@ -340,40 +340,7 @@ Item {
         contentItem: RowLayout {
             spacing: 10
 
-            // 1. Rahatsız etme: yalnız açıkken
-            Kirigami.Icon {
-                visible: root.dndEnabled
-                Layout.preferredWidth: root.iconSize
-                Layout.preferredHeight: root.iconSize
-                Layout.alignment: Qt.AlignVCenter
-                source: "notifications-disabled-symbolic"
-                color: root.ink
-                isMask: true
-            }
-
-            // 2. Uçak modu: açıkken bağlantı simgelerinin yerine yalnız bu görünür
-            Kirigami.Icon {
-                visible: root.airplaneEnabled
-                Layout.preferredWidth: root.iconSize
-                Layout.preferredHeight: root.iconSize
-                Layout.alignment: Qt.AlignVCenter
-                source: "network-flightmode-on-symbolic"
-                color: root.ink
-                isMask: true
-            }
-
-            // 3. Bluetooth: adaptör açıksa yalnız simge (cihaz adı yok)
-            Kirigami.Icon {
-                visible: !root.airplaneEnabled && options.showBluetooth && root.bluetoothAvailable && root.bluetoothEnabled
-                Layout.preferredWidth: root.iconSize
-                Layout.preferredHeight: root.iconSize
-                Layout.alignment: Qt.AlignVCenter
-                source: "bluetooth-active-symbolic"
-                color: root.ink
-                isMask: true
-            }
-
-            // 4. Ağ: Wi-Fi'de simge + SSID, kabloluda yalnız simge, bağlantı yoksa soluk çevrimdışı simgesi
+            // 1. Ağ: Wi-Fi'de simge + SSID, kabloluda yalnız simge, bağlantı yoksa soluk çevrimdışı simgesi
             RowLayout {
                 visible: !root.airplaneEnabled && options.showNetwork
                 Layout.alignment: Qt.AlignVCenter
@@ -402,6 +369,39 @@ Item {
                 }
             }
 
+            // 2. Bluetooth: adaptör açıksa yalnız simge (cihaz adı yok)
+            Kirigami.Icon {
+                visible: !root.airplaneEnabled && options.showBluetooth && root.bluetoothAvailable && root.bluetoothEnabled
+                Layout.preferredWidth: root.iconSize
+                Layout.preferredHeight: root.iconSize
+                Layout.alignment: Qt.AlignVCenter
+                source: "bluetooth-active-symbolic"
+                color: root.ink
+                isMask: true
+            }
+
+            // 3. Uçak modu: açıkken bağlantı simgelerinin yerine en solda görünür
+            Kirigami.Icon {
+                visible: root.airplaneEnabled
+                Layout.preferredWidth: root.iconSize
+                Layout.preferredHeight: root.iconSize
+                Layout.alignment: Qt.AlignVCenter
+                source: "network-flightmode-on-symbolic"
+                color: root.ink
+                isMask: true
+            }
+
+            // 4. Rahatsız etme: yalnız açıkken
+            Kirigami.Icon {
+                visible: root.dndEnabled
+                Layout.preferredWidth: root.iconSize
+                Layout.preferredHeight: root.iconSize
+                Layout.alignment: Qt.AlignVCenter
+                source: "notifications-disabled-symbolic"
+                color: root.ink
+                isMask: true
+            }
+
             // 5. Ses: her zaman görünür
             Kirigami.Icon {
                 Layout.preferredWidth: root.iconSize
@@ -414,27 +414,12 @@ Item {
         }
     }
 
-    QQC2.Popup {
-        id: popup
-        parent: button
-        // Item türü: ayrı pencere açılmaz, kilit yüzeyinin içinde kalır
-        popupType: QQC2.Popup.Item
-        width: 300
-        x: root.popupX()
-        y: root.popupY()
-        padding: 12
-        modal: false
-        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutside
+    // Ses ve parlaklık kaydırıcıları (ayara göre üstte veya altta gösterilir)
+    Component {
+        id: slidersComponent
 
-        background: Rectangle {
-            radius: 12
-            color: Qt.rgba(0, 0, 0, 0.78)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.18)
-        }
-
-        contentItem: ColumnLayout {
-            spacing: 12
+        ColumnLayout {
+            spacing: 10
 
             RowLayout {
                 visible: root.hasSink && options.showVolume
@@ -500,68 +485,325 @@ Item {
                     font.pixelSize: 13
                 }
             }
+        }
+    }
 
-            GridLayout {
-                visible: tileRepeater.count > 0
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignHCenter
-                columns: 2
-                columnSpacing: 24
-                rowSpacing: 14
+    QQC2.Popup {
+        id: popup
+        parent: button
+        // Item türü: ayrı pencere açılmaz, kilit yüzeyinin içinde kalır
+        popupType: QQC2.Popup.Item
+        width: 356
+        x: root.popupX()
+        y: root.popupY()
+        padding: 0
+        modal: false
+        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutside
 
-                Repeater {
-                    id: tileRepeater
-                    model: root.tileKeys
+        readonly property real scaleOriginX: {
+            const pos = options.statusPosition;
+            if (pos === "bottom-right" || pos === "top-right") {
+                return width;
+            }
+            if (pos === "bottom-left" || pos === "top-left") {
+                return 0;
+            }
+            return width / 2;
+        }
+        readonly property real scaleOriginY: root.openUpward ? height : 0
+        readonly property bool slidersAtTop: options.quickSettingsSliders === "top"
+        readonly property bool hasSliders: (root.hasSink && options.showVolume) || root.showBrightness
 
-                    delegate: Ro.RoRoundButton {
-                        id: tile
-                        property string tileKey: modelData
+        // Konum (x/y) canlandırılmaz; opaklık, içerik kayması ve ölçek canlandırılır
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation {
+                    target: popup
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: popupBgSlide
+                    property: "y"
+                    from: root.openUpward ? 12 : -12
+                    to: 0
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: popupSlide
+                    property: "y"
+                    from: root.openUpward ? 12 : -12
+                    to: 0
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: popupBgScale
+                    property: "xScale"
+                    from: 0.96
+                    to: 1
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: popupBgScale
+                    property: "yScale"
+                    from: 0.96
+                    to: 1
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: popupScale
+                    property: "xScale"
+                    from: 0.96
+                    to: 1
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: popupScale
+                    property: "yScale"
+                    from: 0.96
+                    to: 1
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
 
-                        readonly property bool active: {
-                            switch (tile.tileKey) {
-                            case "dnd": return root.dndEnabled;
-                            case "wifi": return root.wifiEnabled;
-                            case "bluetooth": return root.bluetoothEnabled;
-                            case "airplane": return root.airplaneEnabled;
+        exit: Transition {
+            NumberAnimation {
+                target: popup
+                property: "opacity"
+                from: 1
+                to: 0
+                duration: Kirigami.Units.shortDuration
+            }
+        }
+
+        background: Rectangle {
+            radius: 12
+            color: Qt.rgba(0, 0, 0, 0.78)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.18)
+
+            transform: [
+                Scale {
+                    id: popupBgScale
+                    origin.x: popup.scaleOriginX
+                    origin.y: popup.scaleOriginY
+                },
+                Translate {
+                    id: popupBgSlide
+                }
+            ]
+        }
+
+        contentItem: Item {
+            implicitWidth: popupColumn.implicitWidth + 24
+            implicitHeight: popupColumn.implicitHeight + 24
+
+            transform: [
+                Scale {
+                    id: popupScale
+                    origin.x: popup.scaleOriginX
+                    origin.y: popup.scaleOriginY
+                },
+                Translate {
+                    id: popupSlide
+                }
+            ]
+
+            ColumnLayout {
+                id: popupColumn
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 12
+
+                Loader {
+                    active: popup.slidersAtTop
+                    visible: active && popup.hasSliders
+                    Layout.fillWidth: true
+                    sourceComponent: slidersComponent
+                }
+
+                // İki sütunlu denetim merkezi tarzı hap döşemeler
+                GridLayout {
+                    visible: tileRepeater.count > 0
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 10
+                    rowSpacing: 10
+
+                    Repeater {
+                        id: tileRepeater
+                        model: root.tileKeys
+
+                        delegate: T.AbstractButton {
+                            id: tile
+                            required property var modelData
+                            property string tileKey: String(modelData)
+
+                            readonly property bool active: {
+                                switch (tile.tileKey) {
+                                case "dnd": return root.dndEnabled;
+                                case "wifi": return root.wifiEnabled;
+                                case "bluetooth": return root.bluetoothEnabled;
+                                case "airplane": return root.airplaneEnabled;
+                                }
+                                return false;
                             }
-                            return false;
-                        }
-                        readonly property string label: {
-                            switch (tile.tileKey) {
-                            case "dnd": return i18nd("kscreenlocker_greet", "Do Not Disturb");
-                            case "wifi": return i18nd("kscreenlocker_greet", "Wi-Fi");
-                            case "bluetooth": return i18nd("kscreenlocker_greet", "Bluetooth");
-                            case "airplane": return i18nd("kscreenlocker_greet", "Airplane mode");
+                            readonly property string label: {
+                                switch (tile.tileKey) {
+                                case "dnd": return i18nd("kscreenlocker_greet", "Do Not Disturb");
+                                case "wifi": return i18nd("kscreenlocker_greet", "Wi-Fi");
+                                case "bluetooth": return i18nd("kscreenlocker_greet", "Bluetooth");
+                                case "airplane": return i18nd("kscreenlocker_greet", "Airplane mode");
+                                }
+                                return "";
                             }
-                            return "";
-                        }
-                        readonly property string iconName: {
-                            switch (tile.tileKey) {
-                            case "dnd": return tile.active
-                                ? "notifications-disabled-symbolic"
-                                : "preferences-desktop-notification-symbolic";
-                            case "wifi": return tile.active
-                                ? "network-wireless-symbolic"
-                                : "network-wireless-disabled-symbolic";
-                            case "bluetooth": return tile.active
-                                ? "network-bluetooth-activated-symbolic"
-                                : "bluetooth-disabled-symbolic";
-                            case "airplane": return tile.active
-                                ? "network-flightmode-on-symbolic"
-                                : "network-flightmode-off-symbolic";
+                            readonly property string statusText: {
+                                switch (tile.tileKey) {
+                                case "dnd":
+                                    return root.dndEnabled
+                                        ? i18nd("kscreenlocker_greet", "On")
+                                        : i18nd("kscreenlocker_greet", "Off");
+                                case "wifi":
+                                    if (!root.wifiEnabled) {
+                                        return i18nd("kscreenlocker_greet", "Off");
+                                    }
+                                    if (networkStatus.wirelessConnected && networkStatus.connectionName !== "") {
+                                        return networkStatus.connectionName;
+                                    }
+                                    return i18nd("kscreenlocker_greet", "On");
+                                case "bluetooth":
+                                    if (!root.bluetoothEnabled) {
+                                        return i18nd("kscreenlocker_greet", "Off");
+                                    }
+                                    const devices = BluezQt.Manager.connectedDevices;
+                                    const count = devices ? devices.length : 0;
+                                    if (count > 1) {
+                                        return i18ndp("plasma_applet_org.kde.plasma.bluetooth", "%1 device", "%1 devices", count);
+                                    }
+                                    if (count === 1 && devices[0]) {
+                                        const name = String(devices[0].friendlyName || devices[0].name || devices[0].remoteName || "");
+                                        if (name !== "") {
+                                            return name;
+                                        }
+                                    }
+                                    return i18nd("kscreenlocker_greet", "On");
+                                case "airplane":
+                                    return root.airplaneEnabled
+                                        ? i18nd("kscreenlocker_greet", "On")
+                                        : i18nd("kscreenlocker_greet", "Off");
+                                }
+                                return "";
                             }
-                            return "";
-                        }
+                            readonly property string iconName: {
+                                switch (tile.tileKey) {
+                                case "dnd": return tile.active
+                                    ? "notifications-disabled-symbolic"
+                                    : "preferences-desktop-notification-symbolic";
+                                case "wifi": return tile.active
+                                    ? "network-wireless-symbolic"
+                                    : "network-wireless-disabled-symbolic";
+                                case "bluetooth": return tile.active
+                                    ? "network-bluetooth-activated-symbolic"
+                                    : "bluetooth-disabled-symbolic";
+                                case "airplane": return tile.active
+                                    ? "network-flightmode-on-symbolic"
+                                    : "network-flightmode-off-symbolic";
+                                }
+                                return "";
+                            }
+                            readonly property color fg: tile.active
+                                ? Kirigami.Theme.highlightedTextColor
+                                : "#FFFFFF"
 
-                        Layout.alignment: Qt.AlignHCenter
-                        showLabel: true
-                        diameter: 44
-                        iconSize: 20
-                        filled: tile.active
-                        icon.name: tile.iconName
-                        text: tile.label
-                        onClicked: root.toggle(tile.tileKey)
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            implicitHeight: 52
+                            hoverEnabled: true
+                            focusPolicy: Qt.TabFocus
+                            Accessible.name: tile.label
+                            onClicked: root.toggle(tile.tileKey)
+
+                            background: Rectangle {
+                                radius: 12
+                                color: tile.active
+                                    ? Kirigami.Theme.highlightColor
+                                    : Qt.rgba(1, 1, 1, 0.10)
+                                border.width: tile.visualFocus ? 2 : (tile.active ? 0 : 1)
+                                border.color: tile.visualFocus
+                                    ? Kirigami.Theme.highlightColor
+                                    : Qt.rgba(1, 1, 1, 0.16)
+                                Behavior on color { ColorAnimation { duration: 120 } }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    color: Qt.rgba(1, 1, 1, tile.down ? 0.14 : (tile.hovered ? 0.08 : 0))
+                                    Behavior on color { ColorAnimation { duration: 100 } }
+                                }
+                            }
+
+                            contentItem: RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 10
+                                anchors.rightMargin: 10
+                                spacing: 8
+
+                                Kirigami.Icon {
+                                    Layout.preferredWidth: 20
+                                    Layout.preferredHeight: 20
+                                    Layout.alignment: Qt.AlignVCenter
+                                    source: tile.iconName
+                                    isMask: true
+                                    color: tile.fg
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: tile.label
+                                        color: tile.fg
+                                        font.family: "Inter"
+                                        font.weight: Font.DemiBold
+                                        font.pixelSize: 13
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                    }
+
+                                    Text {
+                                        visible: tile.statusText !== ""
+                                        Layout.fillWidth: true
+                                        text: tile.statusText
+                                        color: tile.fg
+                                        opacity: tile.active ? 0.85 : 0.65
+                                        font.family: "Inter"
+                                        font.pixelSize: 11
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                    }
+                                }
+                            }
+                        }
                     }
+                }
+
+                Loader {
+                    active: !popup.slidersAtTop
+                    visible: active && popup.hasSliders
+                    Layout.fillWidth: true
+                    sourceComponent: slidersComponent
                 }
             }
         }

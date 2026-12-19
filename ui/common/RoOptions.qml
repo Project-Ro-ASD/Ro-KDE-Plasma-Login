@@ -141,8 +141,11 @@ Item {
         }
         return "bottom-right";
     }
+    readonly property string quickSettingsSliders: {
+        return readString("QuickSettingsSliders").toLowerCase() === "top" ? "top" : "bottom";
+    }
     readonly property var quickSettings: {
-        const defaults = ["dnd", "wifi", "bluetooth", "airplane", "brightness"];
+        const defaults = ["wifi", "bluetooth", "airplane", "dnd", "brightness"];
         const source = readStringList("QuickSettings");
         const result = [];
         for (let i = 0; i < source.length; ++i) {
