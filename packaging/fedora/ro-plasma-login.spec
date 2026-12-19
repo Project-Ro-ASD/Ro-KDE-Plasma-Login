@@ -54,21 +54,7 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %files
 %license LICENSE
 %config(noreplace) %{_sysconfdir}/xdg/ro-plasma-loginrc
-%{_datadir}/ro-plasma-login/common/RoLogin.qml
-%{_datadir}/ro-plasma-login/common/RoGreeter.qml
-%{_datadir}/ro-plasma-login/common/RoRoundButton.qml
-%{_datadir}/ro-plasma-login/common/RoClock.qml
-%{_datadir}/ro-plasma-login/common/RoAvatar.qml
-%{_datadir}/ro-plasma-login/common/assets/ro-asd-logo-white.png
-%{_datadir}/ro-plasma-login/greeter/Main.qml
-%{_datadir}/ro-plasma-login/lockscreen/LockScreen.qml
-%{_datadir}/ro-plasma-login/lockscreen/LockScreenUi.qml
-%{_datadir}/ro-plasma-login/lockscreen/MainBlock.qml
-%{_datadir}/ro-plasma-login/lockscreen/PasswordSync.qml
-%{_datadir}/ro-plasma-login/lockscreen/NoPasswordUnlock.qml
-%{_datadir}/ro-plasma-login/lockscreen/MediaControls.qml
-%{_datadir}/ro-plasma-login/lockscreen/LockOsd.qml
-%{_datadir}/ro-plasma-login/lockscreen/qmldir
+%{_datadir}/ro-plasma-login/
 
 %changelog
 * Fri Dec 18 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.0-1.roasd1

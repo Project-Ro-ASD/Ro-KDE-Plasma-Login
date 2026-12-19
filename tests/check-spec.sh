@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The spec lists every file under ui/, matches VERSION, and the tarball source is correct.
+# The spec installs ui/{common,greeter,lockscreen}, matches VERSION, and the tarball source is correct.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 spec=packaging/fedora/ro-plasma-login.spec
@@ -11,20 +11,13 @@ spec_version=$(awk '/^Version:/ { print $2; exit }' "$spec")
 grep -q '^Source0:[[:space:]]*https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Login/archive/refs/tags/v%{version}\.tar\.gz#/%{name}-%{version}\.tar\.gz$' "$spec" \
   || { echo "spec Source0 does not match expected GitHub archive URL"; exit 1; }
 
-# Check that every file under ui/ is covered by %files
-ui_files=$(find ui -type f \( -name '*.qml' -o -name '*.png' -o -name 'qmldir' \) | sort)
-missing=0
-# Extract %files section content (between %files and %changelog)
+# The whole tree is owned as one directory, so new files under ui/ need no spec change
 files_section=$(awk '/^%files$/{flag=1; next} /^%changelog$/{flag=0} flag' "$spec")
-for f in $ui_files; do
-  # The file should be installed under /usr/share/ro-plasma-login/
-  # In %files it appears with %{_datadir} macro
-  installed_path="%{_datadir}/ro-plasma-login/${f#ui/}"
-  # Check that the installed path appears in %files section
-  if ! echo "$files_section" | grep -qF "$installed_path"; then
-    echo "spec %files missing: $installed_path (from $f)"
-    missing=1
-  fi
+missing=0
+echo "$files_section" | grep -qx '%{_datadir}/ro-plasma-login/' || { echo "spec %files must own %{_datadir}/ro-plasma-login/"; missing=1; }
+for d in common greeter lockscreen; do
+  [[ -d "ui/$d" ]] || { echo "ui/$d missing"; missing=1; }
+  grep -q "cp -r ui/$d " "$spec" || { echo "spec %install does not copy ui/$d"; missing=1; }
 done
 
 # Also check the rc file (uses %{_sysconfdir} macro)
