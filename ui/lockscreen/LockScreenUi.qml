@@ -489,8 +489,16 @@ Item {
             Item {
                 Layout.fillWidth: true
             }
+        }
 
-            Battery {}
+        // Pil güç düğmesinin sağında, aynı hizada
+        Battery {
+            id: battery
+            anchors.right: parent.right
+            anchors.rightMargin: 32
+            anchors.verticalCenter: actionButtons.verticalCenter
+            opacity: lockScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
 
 
@@ -501,11 +509,19 @@ Item {
             iconSize: 20
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-            anchors.right: parent.right
+            anchors.right: battery.visible ? battery.left : parent.right
+            anchors.rightMargin: battery.visible ? 16 : 32
             anchors.bottom: footer.top
-            anchors.margins: 32
+            anchors.bottomMargin: 32
 
+            // Sıra: kullanıcı değiştir, uyku, hazırda beklet, yeniden başlat, kapat (güç düğmesinden sola doğru)
             entries: [
+                {
+                    visible: sessionManagement.canSwitchUser,
+                    icon: "system-switch-user",
+                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Switch &User").replace("&", ""),
+                    action: () => lockScreenUi.doSwitchUser()
+                },
                 {
                     visible: sessionManagement.canSuspend,
                     icon: "system-suspend",
@@ -519,13 +535,18 @@ Item {
                     action: () => lockScreenUi.doHibernate()
                 },
                 {
-                    separator: true
+                    visible: sessionManagement.canReboot,
+                    icon: "system-reboot",
+                    text: i18nd("plasma_shell_org.kde.plasma.desktop", "&Restart").replace("&", ""),
+                    confirm: { now: i18nd("plasma_shell_org.kde.plasma.desktop", "&Restart Now").replace("&", ""), countdown: n => i18ndp("plasma_shell_org.kde.plasma.desktop", "Restarting in 1 second", "Restarting in %1 seconds", n) },
+                    action: () => sessionManagement.requestReboot(SessionManagement.ConfirmationMode.Skip)
                 },
                 {
-                    visible: sessionManagement.canSwitchUser,
-                    icon: "system-switch-user",
-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Switch &User").replace("&", ""),
-                    action: () => lockScreenUi.doSwitchUser()
+                    visible: sessionManagement.canShutdown,
+                    icon: "system-shutdown",
+                    text: i18nd("plasma_shell_org.kde.plasma.desktop", "&Shut Down").replace("&", ""),
+                    confirm: { now: i18nd("plasma_shell_org.kde.plasma.desktop", "&Shut Down Now").replace("&", ""), countdown: n => i18ndp("plasma_shell_org.kde.plasma.desktop", "Shutting down in 1 second", "Shutting down in %1 seconds", n) },
+                    action: () => sessionManagement.requestShutdown(SessionManagement.ConfirmationMode.Skip)
                 }
             ]
         }

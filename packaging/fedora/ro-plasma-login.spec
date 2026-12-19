@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.3
+Version:        0.1.4
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -60,6 +60,12 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.4-1.roasd1
+- Profile picture is drawn on real hardware (Breeze avatar shader instead of ShadowedTexture)
+- Power strip opens to the left of the power button instead of sliding over it
+- Lock screen offers Restart and Shut Down; both screens ask with Plasma's 30 second countdown
+- Lock screen battery sits to the right of the power button
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.3-1.roasd1
 - Require the patched plasma-login-manager and kscreenlocker that load the Ro screens
 

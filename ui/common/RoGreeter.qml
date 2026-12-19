@@ -190,7 +190,20 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 32
 
+            // Sıra: diğer kullanıcı, uyku, yeniden başlat, kapat (güç düğmesinden sola doğru)
             entries: [
+                {
+                    visible: true,
+                    icon: mainStack.depth === 1 ? "system-switch-user" : "system-users",
+                    text: mainStack.depth === 1
+                        ? i18ndc("plasma_login", "For switching to a username and password prompt", "Other…")
+                        : i18nd("plasma_login", "List Users"),
+                    action: () => {
+                        PlasmaLogin.GreeterState.loginState = mainStack.depth === 1
+                            ? PlasmaLogin.GreeterState.LoginState.UserPrompt
+                            : PlasmaLogin.GreeterState.LoginState.UserList;
+                    }
+                },
                 {
                     visible: root.testMode || PlasmaLogin.SessionManagement.canSuspend,
                     icon: "system-suspend",
@@ -204,28 +217,15 @@ Item {
                     visible: root.testMode || PlasmaLogin.SessionManagement.canReboot,
                     icon: "system-reboot",
                     text: i18nd("plasma_login", "Restart"),
+                    confirm: { now: i18nd("plasma_shell_org.kde.plasma.desktop", "&Restart Now").replace("&", ""), countdown: n => i18ndp("plasma_shell_org.kde.plasma.desktop", "Restarting in 1 second", "Restarting in %1 seconds", n) },
                     action: () => PlasmaLogin.SessionManagement.requestReboot(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
                 },
                 {
                     visible: root.testMode || PlasmaLogin.SessionManagement.canShutdown,
                     icon: "system-shutdown",
                     text: i18nd("plasma_login", "Shut Down"),
+                    confirm: { now: i18nd("plasma_shell_org.kde.plasma.desktop", "&Shut Down Now").replace("&", ""), countdown: n => i18ndp("plasma_shell_org.kde.plasma.desktop", "Shutting down in 1 second", "Shutting down in %1 seconds", n) },
                     action: () => PlasmaLogin.SessionManagement.requestShutdown(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
-                },
-                {
-                    separator: true
-                },
-                {
-                    visible: true,
-                    icon: mainStack.depth === 1 ? "system-switch-user" : "system-users",
-                    text: mainStack.depth === 1
-                        ? i18ndc("plasma_login", "For switching to a username and password prompt", "Other…")
-                        : i18nd("plasma_login", "List Users"),
-                    action: () => {
-                        PlasmaLogin.GreeterState.loginState = mainStack.depth === 1
-                            ? PlasmaLogin.GreeterState.LoginState.UserPrompt
-                            : PlasmaLogin.GreeterState.LoginState.UserList;
-                    }
                 }
             ]
         }
