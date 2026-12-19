@@ -41,7 +41,8 @@ fi
 echo "$sha  $top/SOURCES/$source0" | sha256sum -c -
 
 python3 "$pkg/apply-ro-asd-spec.py" "$spec"
-dnf builddep -y "$spec"
+# fedora:44 ships systemd-standalone-tmpfiles, which conflicts with the systemd build dependency.
+dnf builddep -y --allowerasing "$spec"
 
 extra=()
 [[ "${RO_FAST_BUILD:-0}" == 1 ]] && extra+=(--define 'debug_package %{nil}')
