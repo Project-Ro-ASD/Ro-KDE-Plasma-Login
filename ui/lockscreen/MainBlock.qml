@@ -64,6 +64,20 @@ SessionManagementScreen {
         passwordResult(password);
     }
 
+    // SessionManagementScreen'in kendi italik uyarı satırı (Caps Lock vb.) Ro formunun arkasında,
+    // profil resminin üstünde çiziliyordu; aynı ileti formdaki satırda gösterildiği için gizlenir.
+    Component.onCompleted: {
+        for (const child of sessionManager.children) {
+            for (const item of child.children) {
+                if (item.textFormat === Text.PlainText && item.font && item.font.italic
+                        && item.text === sessionManager.notificationMessage) {
+                    item.visible = false;
+                    return;
+                }
+            }
+        }
+    }
+
     // roSettings card mode
     readonly property bool card: typeof roSettings !== "undefined" && roSettings ? roSettings.card === true : false
 

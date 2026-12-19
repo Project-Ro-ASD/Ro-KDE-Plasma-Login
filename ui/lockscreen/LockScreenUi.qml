@@ -502,6 +502,19 @@ Item {
             }
         }
 
+        // Kilit ekranı bildirimleri: sol tarafta, dikey ortada
+        RoNotifications {
+            id: lockNotifications
+            anchors.left: parent.left
+            anchors.leftMargin: 32
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(340, Math.max(200, parent.width * 0.28))
+            userFile: statusRow.optionsFile
+            ink: "#FFFFFF"
+            opacity: lockScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+        }
+
         // Sağ üst durum satırı: ağ, sonra ses düğmesi
         RowLayout {
             id: statusRow

@@ -30,6 +30,7 @@ ui_files = [
     "ui/common/RoOptions.qml",
     "ui/common/RoNetworkStatus.qml",
     "ui/lockscreen/RoVolumeControl.qml",
+    "ui/lockscreen/RoNotifications.qml",
     "ui/greeter/Main.qml",
     "ui/lockscreen/LockScreen.qml",
     "ui/lockscreen/LockScreenUi.qml",

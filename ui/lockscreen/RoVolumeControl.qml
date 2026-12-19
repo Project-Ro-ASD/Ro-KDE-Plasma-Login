@@ -78,6 +78,9 @@ Item {
     QQC2.Popup {
         id: popup
         parent: button
+        // Item türü: ayrı pencere açılmaz, kilit yüzeyinin içinde kalır
+        popupType: QQC2.Popup.Item
+        width: 280
         x: Math.round(button.width - width)
         y: button.height + 8
         padding: 12
