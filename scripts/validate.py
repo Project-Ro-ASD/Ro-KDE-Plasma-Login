@@ -23,6 +23,7 @@ ui_files = [
     "ui/common/RoLogin.qml",
     "ui/common/RoGreeter.qml",
     "ui/common/RoRoundButton.qml",
+    "ui/common/RoPowerMenu.qml",
     "ui/common/RoClock.qml",
     "ui/common/RoAvatar.qml",
     "ui/greeter/Main.qml",
