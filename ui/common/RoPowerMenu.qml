@@ -39,8 +39,30 @@ Item {
         strip.close();
     }
 
+    // Girdide confirm varsa ({ now, countdown(n) }) Plasma'nın kapatma ekranı gibi 30 saniyelik
+    // geri sayımlı onay açılır; süre dolunca ya da "Şimdi …" basılınca eylem çalışır.
+    property var _pending: null
+    property int _remaining: 0
+
     function trigger(entry) {
         strip.close();
+        if (!entry) {
+            return;
+        }
+        if (entry.confirm) {
+            root._pending = entry;
+            root._remaining = 30;
+            confirmDialog.open();
+            return;
+        }
+        if (typeof entry.action === "function") {
+            entry.action();
+        }
+    }
+
+    function _confirmNow() {
+        const entry = root._pending;
+        confirmDialog.close();
         if (entry && typeof entry.action === "function") {
             entry.action();
         }
@@ -121,6 +143,99 @@ Item {
                     Keys.onEnterPressed: root.trigger(modelData)
                     Keys.onLeftPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
                     Keys.onRightPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                }
+            }
+        }
+    }
+
+    QQC2.Popup {
+        id: confirmDialog
+        parent: QQC2.Overlay.overlay
+        x: 0
+        y: 0
+        width: parent ? parent.width : 0
+        height: parent ? parent.height : 0
+        modal: true
+        focus: true
+        popupType: QQC2.Popup.Item
+        closePolicy: QQC2.Popup.CloseOnEscape
+        padding: 0
+        QQC2.Overlay.modal: Item {}
+        background: Rectangle {
+            color: Qt.rgba(0, 0, 0, 0.6)
+        }
+
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Kirigami.Units.shortDuration }
+        }
+
+        onOpened: confirmButton.forceActiveFocus(Qt.PopupFocusReason)
+        onClosed: {
+            root._pending = null;
+            powerButton.forceActiveFocus(Qt.PopupFocusReason);
+        }
+
+        Timer {
+            interval: 1000
+            repeat: true
+            running: confirmDialog.opened
+            onTriggered: {
+                root._remaining -= 1;
+                if (root._remaining <= 0) {
+                    root._confirmNow();
+                }
+            }
+        }
+
+        contentItem: Item {
+            Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+            Kirigami.Theme.inherit: false
+
+            Column {
+                anchors.centerIn: parent
+                spacing: 28
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 48
+
+                    RoRoundButton {
+                        id: confirmButton
+                        filled: true
+                        showLabel: true
+                        diameter: 88
+                        iconSize: 36
+                        icon.name: root._pending && root._pending.icon ? root._pending.icon : ""
+                        text: root._pending && root._pending.confirm ? root._pending.confirm.now : ""
+                        onClicked: root._confirmNow()
+                        Keys.onReturnPressed: root._confirmNow()
+                        Keys.onEnterPressed: root._confirmNow()
+                        Keys.onRightPressed: cancelButton.forceActiveFocus(Qt.TabFocusReason)
+                    }
+
+                    RoRoundButton {
+                        id: cancelButton
+                        showLabel: true
+                        diameter: 88
+                        iconSize: 36
+                        icon.name: "window-close"
+                        text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Cancel")
+                        onClicked: confirmDialog.close()
+                        Keys.onReturnPressed: confirmDialog.close()
+                        Keys.onEnterPressed: confirmDialog.close()
+                        Keys.onLeftPressed: confirmButton.forceActiveFocus(Qt.BacktabFocusReason)
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root._pending && root._pending.confirm ? root._pending.confirm.countdown(root._remaining) : ""
+                    color: Kirigami.Theme.textColor
+                    font.family: "Inter"
+                    font.pixelSize: 16
                 }
             }
         }
