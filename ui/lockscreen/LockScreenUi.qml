@@ -575,6 +575,7 @@ Item {
         // Pil güç düğmesinin sağında, aynı hizada
         Ro.RoBattery {
             id: battery
+            vertical: roOptions.batteryStyle === "vertical"
             anchors.right: parent.right
             anchors.rightMargin: 32
             anchors.verticalCenter: actionButtons.verticalCenter

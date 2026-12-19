@@ -596,7 +596,7 @@ Item {
                 && root.wallpaperItem.width > 0
                 && root.wallpaperItem.height > 0
             readonly property int cornerRadius: 12
-            readonly property real tintAlpha: options.menuOpacity / 100
+            readonly property real tintAlpha: options.quickSettingsOpacity / 100
             readonly property bool useBlur: popup.visible && hasWallpaper && tintAlpha < 1
 
             transform: [

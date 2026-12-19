@@ -178,6 +178,19 @@ Item {
         }
         return "bottom-right";
     }
+    // Hızlı ayar paneli cam saydamlığı: QuickSettingsOpacity 20..100 (varsayılan 30); "menu" Ro menü saydamlığını izler
+    readonly property int quickSettingsOpacity: {
+        const raw = readString("QuickSettingsOpacity").trim().toLowerCase();
+        if (raw === "menu") {
+            return root.menuOpacity;
+        }
+        const value = parseInt(raw, 10);
+        return isNaN(value) ? 30 : Math.max(20, Math.min(100, value));
+    }
+    // Pil simgesi yönü: vertical (varsayılan) ya da horizontal
+    readonly property string batteryStyle: {
+        return readString("BatteryStyle").toLowerCase() === "horizontal" ? "horizontal" : "vertical";
+    }
     readonly property string quickSettingsSliders: {
         return readString("QuickSettingsSliders").toLowerCase() === "top" ? "top" : "bottom";
     }

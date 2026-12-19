@@ -12,6 +12,8 @@ RowLayout {
     id: root
 
     property real fontSize: Kirigami.Theme.defaultFont.pointSize
+    // Dikey (varsayılan) ya da yatay hap
+    property bool vertical: true
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     BatteryControlModel {
@@ -28,9 +30,17 @@ RowLayout {
 
     Item {
         id: pill
-        Layout.preferredWidth: 30
-        Layout.preferredHeight: 13
+        Layout.preferredWidth: root.vertical ? 13 : 30
+        Layout.preferredHeight: root.vertical ? 30 : 13
         Layout.alignment: Qt.AlignVCenter
+
+        // Yatay çizilen hap dikeyde ortasından -90° döndürülür (uç yukarı bakar)
+        Item {
+        id: shape
+        width: 30
+        height: 13
+        anchors.centerIn: parent
+        rotation: root.vertical ? -90 : 0
 
         // Pil gövdesi (26x13, 1.5 px çizgi)
         Rectangle {
@@ -61,6 +71,8 @@ RowLayout {
                 id: bolt
                 visible: root.charging
                 anchors.centerIn: parent
+                // Şimşek dikeyde de dik dursun
+                rotation: root.vertical ? 90 : 0
                 width: 9
                 height: 11
 
@@ -98,6 +110,7 @@ RowLayout {
             height: 5
             radius: 1.25
             color: root.ink
+        }
         }
     }
 
