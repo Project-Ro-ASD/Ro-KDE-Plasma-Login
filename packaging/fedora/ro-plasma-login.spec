@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.5
+Version:        0.1.6
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -27,7 +27,7 @@ The Ro-ASD login and lock screen UI for KDE Plasma 6. This package installs the
 QML components and assets under /usr/share/ro-plasma-login/ with the layout:
 
   /usr/share/ro-plasma-login/
-  ├── common/          # shared components (RoLogin, RoGreeter, RoClock, RoAvatar, RoRoundButton, assets)
+  ├── common/          # shared components (RoLogin, RoGreeter, RoClock, RoAvatar, RoWeather, RoRoundButton, assets)
   ├── greeter/         # plasma-login-manager entry point (Main.qml)
   └── lockscreen/      # kscreenlocker entry point (LockScreen.qml, LockScreenUi.qml, ...)
 
@@ -60,6 +60,10 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.6-1.roasd1
+- Lock screen: current weather under the clock, read from the Ro weather widget
+  (~/.config/ro-weather-lockscreenrc); hidden when off, missing or older than 3 hours
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.5-1.roasd1
 - Lock screen: fingerprint/smartcard hints and media controls sit under the password field
   instead of overlapping the form

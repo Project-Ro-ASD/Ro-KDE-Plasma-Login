@@ -26,6 +26,7 @@ ui_files = [
     "ui/common/RoPowerMenu.qml",
     "ui/common/RoClock.qml",
     "ui/common/RoAvatar.qml",
+    "ui/common/RoWeather.qml",
     "ui/greeter/Main.qml",
     "ui/lockscreen/LockScreen.qml",
     "ui/lockscreen/LockScreenUi.qml",

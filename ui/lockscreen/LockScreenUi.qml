@@ -267,6 +267,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height * 0.12
             timeSize: 96
+
+            // Saatle birlikte solup belirir; veri Ro hava durumu bileşeninden gelir
+            Ro.RoWeather {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 6
+                ink: clock.ink
+                textSize: Math.round(clock.timeSize * 0.22)
+            }
         }
 
         ListModel {
