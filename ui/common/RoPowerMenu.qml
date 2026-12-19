@@ -69,14 +69,18 @@ Item {
         readonly property real spacingToButton: 14
         padding: 0
         modal: false
+        // Ayrı pencere değil, sahnenin içinde: kilit ekranında ve giriş ekranında konum aynı kalsın
+        popupType: QQC2.Popup.Item
         focus: true
         closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
         background: null
 
+        // Açılışta yalnız içerik kayar; x'e animasyon yazılırsa genişlik henüz hesaplanmadan konum
+        // sabitleniyor, şerit sağa taşıp güç düğmesinin üstüne itiliyordu.
         enter: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "x"; from: -strip.width + 24 - strip.spacingToButton; to: -strip.width - strip.spacingToButton; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+                NumberAnimation { target: slide; property: "x"; from: 24; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
             }
         }
         exit: Transition {
@@ -97,6 +101,7 @@ Item {
         contentItem: Row {
             id: row
             spacing: 4
+            transform: Translate { id: slide }
 
             Repeater {
                 id: buttons

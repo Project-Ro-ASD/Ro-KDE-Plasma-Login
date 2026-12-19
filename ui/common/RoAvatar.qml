@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import org.kde.kirigami as Kirigami
+// Gölgelendirici dosyası bu modülün kaynaklarında
+import org.kde.breeze.components as Breeze
 
 // Yuvarlak avatar: resim varsa resim, yoksa vurgu zemininde baş harfler.
 Rectangle {
@@ -47,21 +49,37 @@ Rectangle {
         isMask: true
     }
 
-    // Resim yuvarlak kırpılır; Canvas.drawImage önceden yüklenmemiş URL'yi çizemiyordu
-    Kirigami.ShadowedTexture {
+    // Resim, stok Breeze giriş ekranının avatar gölgelendiricisiyle yuvarlak kırpılır.
+    // (ShadowedTexture'a sahnede olmayan bir Image verilince gerçek giriş ekranında hiçbir şey çizilmiyordu.)
+    Item {
+        id: imageSource
         anchors.fill: parent
-        radius: width / 2
-        color: "transparent"
         visible: image.status === Image.Ready
-        source: Image {
+
+        Image {
             id: image
-            width: root.width
-            height: root.height
-            visible: false
+            anchors.fill: parent
             source: root._url
-            sourceSize: Qt.size(root.width * 2, root.height * 2)
+            sourceSize: Qt.size(root.width * Screen.devicePixelRatio, root.height * Screen.devicePixelRatio)
             fillMode: Image.PreserveAspectCrop
             asynchronous: false
         }
+    }
+
+    ShaderEffect {
+        anchors.fill: parent
+        visible: image.status === Image.Ready
+        supportsAtlasTextures: true
+
+        readonly property Item source: ShaderEffectSource {
+            sourceItem: imageSource
+            // Yazılım çizicide gölgelendirici çalışmaz; resim kare de olsa görünsün
+            hideSource: root.GraphicsInfo.api !== GraphicsInfo.Software
+            live: true
+        }
+
+        readonly property color colorBorder: "transparent"
+
+        fragmentShader: "qrc:/qt/qml/org/kde/breeze/components/shaders/UserDelegate.frag.qsb"
     }
 }
