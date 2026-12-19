@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.2
+Version:        0.1.3
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -18,6 +18,9 @@ Source0:        https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Login/archive/re
 BuildArch:      noarch
 BuildRequires:  python3
 Requires:       ro-theme
+# The Ro loaders that open these screens live in the patched builds from this repository
+Requires:       plasma-login-manager >= 6.8.4-1.roasd2
+Requires:       kscreenlocker >= 6.8.4-1.roasd1
 
 %description
 The Ro-ASD login and lock screen UI for KDE Plasma 6. This package installs the
@@ -57,6 +60,9 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.3-1.roasd1
+- Require the patched plasma-login-manager and kscreenlocker that load the Ro screens
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.2-1.roasd1
 - One power button opens a menu (sleep, restart, shut down, other user)
 - Profile picture is drawn again (round crop with ShadowedTexture)
