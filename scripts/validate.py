@@ -25,7 +25,6 @@ ui_files = [
     "ui/common/RoRoundButton.qml",
     "ui/common/RoClock.qml",
     "ui/common/RoAvatar.qml",
-    "ui/common/assets/ro-asd-logo-white.png",
     "ui/greeter/Main.qml",
     "ui/lockscreen/LockScreen.qml",
     "ui/lockscreen/LockScreenUi.qml",
