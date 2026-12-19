@@ -297,6 +297,7 @@ Item {
         Component.onCompleted: launchAnimation.start();
 
         WallpaperFader {
+            id: wallpaperFader
             anchors.fill: parent
             state: lockScreenRoot.uiVisible ? "on" : "off"
             mainStack: mainStack
@@ -566,13 +567,15 @@ Item {
             x: lockScreenUi.statusRowX()
             y: lockScreenUi.statusRowY()
             userFile: lockScreenUi.optionsFile
+            wallpaperItem: wallpaperFader.source
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
 
         // Pil güç düğmesinin sağında, aynı hizada
-        Battery {
+        Ro.RoBattery {
             id: battery
+            vertical: roOptions.batteryStyle === "vertical"
             anchors.right: parent.right
             anchors.rightMargin: 32
             anchors.verticalCenter: actionButtons.verticalCenter

@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.9
+Version:        0.2.0
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -60,6 +60,20 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.0-1.roasd1
+- Lock screen quick settings: replaced round toggles with two-column Control-Center-style
+  labelled pill tiles filling the popup width
+- Lock screen quick settings: moved volume and brightness sliders to the bottom by default
+  (configurable with QuickSettingsSliders=bottom|top)
+- Lock screen quick settings: added open/close animation (opacity, slide and scale on enter,
+  opacity fade on exit) without animating popup coordinates
+- Lock screen quick settings: glass background blurring the wallpaper behind the panel with
+  tint opacity from QuickSettingsOpacity (default 30; "menu" follows breezerc MenuOpacity)
+- Ro battery is vertical by default; BatteryStyle=horizontal for the horizontal pill
+- Status row order unified to Wi-Fi/network, Bluetooth, airplane mode, Do Not Disturb, sound
+- Lock screen: added Ro pill battery indicator (RoBattery) using BatteryControlModel with
+  accent fill, low-charge color below 20%, and charging bolt
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.9-1.roasd1
 - Login screen: power button moved above the footer so it no longer overlaps the battery
 - Power strip is anchored to the left of the power button instead of a Popup; buttons no

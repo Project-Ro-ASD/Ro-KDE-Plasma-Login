@@ -11,6 +11,8 @@ Item {
     // Giriş ekranında boş kalır; yalnız /etc/xdg/ro-plasma-loginrc okunur
     property url userFile: ""
     readonly property url systemFile: "file:///etc/xdg/ro-plasma-loginrc"
+    readonly property url userStyleFile: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/breezerc"
+    readonly property url systemStyleFile: "file:///etc/xdg/breezerc"
     // Not: QSettings INI'de [General] kök gruptur; category "General" ise "[%General]" arar.
     // Bu yüzden category boş bırakılır.
 
@@ -116,6 +118,41 @@ Item {
         return system !== undefined ? system : [];
     }
 
+    function parseIntRaw(settings, key) {
+        if (!settings) {
+            return undefined;
+        }
+        const raw = settings.value(key, "");
+        if (raw === undefined || raw === null) {
+            return undefined;
+        }
+        const text = String(raw).trim();
+        if (text === "") {
+            return undefined;
+        }
+        const value = Number(text);
+        if (!isFinite(value)) {
+            return undefined;
+        }
+        return Math.round(value);
+    }
+
+    function readStyleInt(key, fallback) {
+        root._revision;
+        const user = root.parseIntRaw(userStyleSettingsLoader.item, key);
+        if (user !== undefined) {
+            return user;
+        }
+        const system = root.parseIntRaw(systemStyleSettings, key);
+        return system !== undefined ? system : fallback;
+    }
+
+    // Ro menü saydamlığı (breezerc [Style] MenuOpacity): 30..100, yoksa 75
+    readonly property int menuOpacity: {
+        const value = readStyleInt("MenuOpacity", 75);
+        return Math.max(30, Math.min(100, value));
+    }
+
     readonly property bool showNetwork: readBool("ShowNetwork")
     readonly property bool showVolume: {
         const value = readBoolRaw("ShowVolume");
@@ -141,8 +178,24 @@ Item {
         }
         return "bottom-right";
     }
+    // Hızlı ayar paneli cam saydamlığı: QuickSettingsOpacity 20..100 (varsayılan 30); "menu" Ro menü saydamlığını izler
+    readonly property int quickSettingsOpacity: {
+        const raw = readString("QuickSettingsOpacity").trim().toLowerCase();
+        if (raw === "menu") {
+            return root.menuOpacity;
+        }
+        const value = parseInt(raw, 10);
+        return isNaN(value) ? 30 : Math.max(20, Math.min(100, value));
+    }
+    // Pil simgesi yönü: vertical (varsayılan) ya da horizontal
+    readonly property string batteryStyle: {
+        return readString("BatteryStyle").toLowerCase() === "horizontal" ? "horizontal" : "vertical";
+    }
+    readonly property string quickSettingsSliders: {
+        return readString("QuickSettingsSliders").toLowerCase() === "top" ? "top" : "bottom";
+    }
     readonly property var quickSettings: {
-        const defaults = ["dnd", "wifi", "bluetooth", "airplane", "brightness"];
+        const defaults = ["wifi", "bluetooth", "airplane", "dnd", "brightness"];
         const source = readStringList("QuickSettings");
         const result = [];
         for (let i = 0; i < source.length; ++i) {
@@ -174,6 +227,22 @@ Item {
         id: systemSettings
         location: root.systemFile
         category: ""
+    }
+
+    Loader {
+        id: userStyleSettingsLoader
+        active: root.userFile.toString() !== ""
+        onLoaded: root._revision++
+        sourceComponent: Settings {
+            location: root.userStyleFile
+            category: "Style"
+        }
+    }
+
+    Settings {
+        id: systemStyleSettings
+        location: root.systemStyleFile
+        category: "Style"
     }
 
     // Bağlamalar Settings hazır olmadan değerlendirilir; hazır olunca yeniden oku
