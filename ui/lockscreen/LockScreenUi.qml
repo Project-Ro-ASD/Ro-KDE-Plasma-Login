@@ -494,43 +494,40 @@ Item {
         }
 
 
-        // Action buttons bottom-right (Ro style)
-        Row {
+        // Power menu button bottom-right (Ro style)
+        Ro.RoPowerMenu {
             id: actionButtons
-            spacing: 12
+            diameter: 40
+            iconSize: 20
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
             anchors.right: parent.right
             anchors.bottom: footer.top
             anchors.margins: 32
 
-            Ro.RoRoundButton {
-                showLabel: false
-                visible: sessionManagement.canSuspend
-                diameter: 40
-                iconSize: 20
-                icon.name: "system-suspend"
-                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Slee&p").replace("&", "")
-                onClicked: lockScreenUi.doSuspend()
-            }
-            Ro.RoRoundButton {
-                showLabel: false
-                visible: sessionManagement.canHibernate
-                diameter: 40
-                iconSize: 20
-                icon.name: "system-suspend-hibernate"
-                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "&Hibernate").replace("&", "")
-                onClicked: lockScreenUi.doHibernate()
-            }
-            Ro.RoRoundButton {
-                showLabel: false
-                visible: sessionManagement.canSwitchUser
-                diameter: 40
-                iconSize: 20
-                icon.name: "system-switch-user"
-                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Switch &User").replace("&", "")
-                onClicked: lockScreenUi.doSwitchUser()
-            }
+            entries: [
+                {
+                    visible: sessionManagement.canSuspend,
+                    icon: "system-suspend",
+                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Slee&p").replace("&", ""),
+                    action: () => lockScreenUi.doSuspend()
+                },
+                {
+                    visible: sessionManagement.canHibernate,
+                    icon: "system-suspend-hibernate",
+                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "&Hibernate").replace("&", ""),
+                    action: () => lockScreenUi.doHibernate()
+                },
+                {
+                    separator: true
+                },
+                {
+                    visible: sessionManagement.canSwitchUser,
+                    icon: "system-switch-user",
+                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Switch &User").replace("&", ""),
+                    action: () => lockScreenUi.doSwitchUser()
+                }
+            ]
         }
     }
 }

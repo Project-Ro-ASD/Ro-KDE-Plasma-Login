@@ -180,10 +180,9 @@ Item {
             }
         }
 
-        // Güç ve kullanıcı düğmeleri: sağ altta yalnız simge
-        Row {
+        // Güç ve kullanıcı menüsü: sağ altta tek yuvarlak düğme
+        RoPowerMenu {
             id: actions
-            spacing: 12
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
             anchors.bottom: parent.bottom
@@ -191,40 +190,44 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 32
 
-            RoRoundButton {
-                showLabel: false
-                visible: root.testMode || PlasmaLogin.SessionManagement.canSuspend
-                icon.name: "system-suspend"
-                text: i18ndc("plasma_login", "Suspend to RAM", "Sleep")
-                onClicked: {
-                    PlasmaLogin.GreeterState.clearPasswords();
-                    PlasmaLogin.SessionManagement.suspend();
+            entries: [
+                {
+                    visible: root.testMode || PlasmaLogin.SessionManagement.canSuspend,
+                    icon: "system-suspend",
+                    text: i18ndc("plasma_login", "Suspend to RAM", "Sleep"),
+                    action: () => {
+                        PlasmaLogin.GreeterState.clearPasswords();
+                        PlasmaLogin.SessionManagement.suspend();
+                    }
+                },
+                {
+                    visible: root.testMode || PlasmaLogin.SessionManagement.canReboot,
+                    icon: "system-reboot",
+                    text: i18nd("plasma_login", "Restart"),
+                    action: () => PlasmaLogin.SessionManagement.requestReboot(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
+                },
+                {
+                    visible: root.testMode || PlasmaLogin.SessionManagement.canShutdown,
+                    icon: "system-shutdown",
+                    text: i18nd("plasma_login", "Shut Down"),
+                    action: () => PlasmaLogin.SessionManagement.requestShutdown(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
+                },
+                {
+                    separator: true
+                },
+                {
+                    visible: true,
+                    icon: mainStack.depth === 1 ? "system-switch-user" : "system-users",
+                    text: mainStack.depth === 1
+                        ? i18ndc("plasma_login", "For switching to a username and password prompt", "Other…")
+                        : i18nd("plasma_login", "List Users"),
+                    action: () => {
+                        PlasmaLogin.GreeterState.loginState = mainStack.depth === 1
+                            ? PlasmaLogin.GreeterState.LoginState.UserPrompt
+                            : PlasmaLogin.GreeterState.LoginState.UserList;
+                    }
                 }
-            }
-            RoRoundButton {
-                showLabel: false
-                visible: root.testMode || PlasmaLogin.SessionManagement.canReboot
-                icon.name: "system-reboot"
-                text: i18nd("plasma_login", "Restart")
-                onClicked: PlasmaLogin.SessionManagement.requestReboot(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
-            }
-            RoRoundButton {
-                showLabel: false
-                visible: root.testMode || PlasmaLogin.SessionManagement.canShutdown
-                icon.name: "system-shutdown"
-                text: i18nd("plasma_login", "Shut Down")
-                onClicked: PlasmaLogin.SessionManagement.requestShutdown(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
-            }
-            RoRoundButton {
-                showLabel: false
-                icon.name: mainStack.depth === 1 ? "system-switch-user" : "system-users"
-                text: mainStack.depth === 1
-                    ? i18ndc("plasma_login", "For switching to a username and password prompt", "Other…")
-                    : i18nd("plasma_login", "List Users")
-                onClicked: PlasmaLogin.GreeterState.loginState = mainStack.depth === 1
-                    ? PlasmaLogin.GreeterState.LoginState.UserPrompt
-                    : PlasmaLogin.GreeterState.LoginState.UserList
-            }
+            ]
         }
 
         LoginLockScreen.Footer {

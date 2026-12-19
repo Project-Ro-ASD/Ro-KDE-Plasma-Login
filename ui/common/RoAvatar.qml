@@ -47,48 +47,21 @@ Rectangle {
         isMask: true
     }
 
+    // Resim yuvarlak kırpılır; Canvas.drawImage önceden yüklenmemiş URL'yi çizemiyordu
     Kirigami.ShadowedTexture {
         anchors.fill: parent
         radius: width / 2
         color: "transparent"
-        visible: false
+        visible: image.status === Image.Ready
         source: Image {
             id: image
-            anchors.fill: parent
+            width: root.width
+            height: root.height
             visible: false
             source: root._url
             sourceSize: Qt.size(root.width * 2, root.height * 2)
             fillMode: Image.PreserveAspectCrop
             asynchronous: false
-        }
-    }
-
-    Canvas {
-        id: canvas
-        anchors.fill: parent
-        visible: image.status === Image.Ready
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.reset();
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(width / 2, height / 2, Math.min(width, height) / 2, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
-
-            const iw = image.implicitWidth > 0 ? image.implicitWidth : width;
-            const ih = image.implicitHeight > 0 ? image.implicitHeight : height;
-            const scale = Math.max(width / iw, height / ih);
-            const sw = width / scale;
-            const sh = height / scale;
-            const sx = (iw - sw) / 2;
-            const sy = (ih - sh) / 2;
-            ctx.drawImage(root._url, sx, sy, sw, sh, 0, 0, width, height);
-            ctx.restore();
-        }
-        Connections {
-            target: image
-            function onStatusChanged() { canvas.requestPaint(); }
         }
     }
 }
