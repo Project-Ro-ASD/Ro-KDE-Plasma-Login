@@ -67,6 +67,8 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
   (configurable with QuickSettingsSliders=bottom|top)
 - Lock screen quick settings: added open/close animation (opacity, slide and scale on enter,
   opacity fade on exit) without animating popup coordinates
+- Lock screen quick settings: glass background blurring the wallpaper behind the panel with
+  tint opacity following breezerc [Style] MenuOpacity (clamped 30..100, fallback 75)
 - Status row order unified to Wi-Fi/network, Bluetooth, airplane mode, Do Not Disturb, sound
 - Lock screen: added Ro pill battery indicator (RoBattery) using BatteryControlModel with
   accent fill, low-charge color below 20%, and charging bolt

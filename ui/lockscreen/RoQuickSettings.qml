@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import QtQuick.Templates as T
+import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 import org.kde.plasma.components as PlasmaComponents3
@@ -21,6 +22,7 @@ Item {
     id: root
 
     property url userFile: ""
+    property Item wallpaperItem: null
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
     property real textSize: 15
     property real iconSize: 20
@@ -586,11 +588,16 @@ Item {
             }
         }
 
-        background: Rectangle {
-            radius: 12
-            color: Qt.rgba(0, 0, 0, 0.78)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.18)
+        background: Item {
+            id: popupBg
+
+            readonly property bool hasWallpaper: root.wallpaperItem !== null
+                && root.wallpaperItem !== undefined
+                && root.wallpaperItem.width > 0
+                && root.wallpaperItem.height > 0
+            readonly property int cornerRadius: 12
+            readonly property real tintAlpha: options.menuOpacity / 100
+            readonly property bool useBlur: popup.visible && hasWallpaper && tintAlpha < 1
 
             transform: [
                 Scale {
@@ -602,6 +609,79 @@ Item {
                     id: popupBgSlide
                 }
             ]
+
+            // Yuvarlatılmış köşe maskesi (MultiEffect için)
+            Rectangle {
+                id: popupBgMask
+                anchors.fill: parent
+                radius: popupBg.cornerRadius
+                visible: false
+                layer.enabled: popupBg.useBlur
+            }
+
+            // Duvar kağıdını bulanıklaştır; yoksa ya da opaksa yüklenmez
+            Loader {
+                anchors.fill: parent
+                active: popupBg.useBlur
+
+                sourceComponent: Item {
+                    anchors.fill: parent
+
+                    ShaderEffectSource {
+                        id: blurSource
+                        anchors.fill: parent
+                        sourceItem: root.wallpaperItem
+                        live: true
+                        hideSource: false
+                        visible: false
+                        sourceRect: {
+                            // Animasyon ve konum değişikliklerinde yeniden hesaplamak için bağımlılıklar
+                            popup.x;
+                            popup.y;
+                            popup.width;
+                            popup.height;
+                            popupBg.width;
+                            popupBg.height;
+                            popupBgSlide.x;
+                            popupBgSlide.y;
+                            popupBgScale.xScale;
+                            popupBgScale.yScale;
+                            root.x;
+                            root.y;
+                            const wp = root.wallpaperItem;
+                            if (!wp) {
+                                return Qt.rect(0, 0, 0, 0);
+                            }
+                            wp.x;
+                            wp.y;
+                            wp.width;
+                            wp.height;
+                            const mapped = popupBg.mapToItem(wp, 0, 0, popupBg.width, popupBg.height);
+                            return Qt.rect(mapped.x, mapped.y, mapped.width, mapped.height);
+                        }
+                    }
+
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: blurSource
+                        autoPaddingEnabled: false
+                        blurEnabled: true
+                        blur: 1.0
+                        blurMax: 64
+                        maskEnabled: true
+                        maskSource: popupBgMask
+                    }
+                }
+            }
+
+            // Koyu cam katmanı ve çerçeve (MenuOpacity=100 iken opak)
+            Rectangle {
+                anchors.fill: parent
+                radius: popupBg.cornerRadius
+                color: Qt.rgba(0, 0, 0, popupBg.tintAlpha)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.18)
+            }
         }
 
         contentItem: Item {

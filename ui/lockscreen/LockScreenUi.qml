@@ -297,6 +297,7 @@ Item {
         Component.onCompleted: launchAnimation.start();
 
         WallpaperFader {
+            id: wallpaperFader
             anchors.fill: parent
             state: lockScreenRoot.uiVisible ? "on" : "off"
             mainStack: mainStack
@@ -566,6 +567,7 @@ Item {
             x: lockScreenUi.statusRowX()
             y: lockScreenUi.statusRowY()
             userFile: lockScreenUi.optionsFile
+            wallpaperItem: wallpaperFader.source
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
