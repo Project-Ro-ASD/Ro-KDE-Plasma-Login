@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 import org.kde.notificationmanager as NM
@@ -14,12 +15,14 @@ Item {
 
     property url userFile: ""
     property color ink: "#FFFFFF"
-    property int maxCards: 4
+    property real maxListHeight: 0
     property double _timeTick: Date.now()
     property var _dismissed: ({})
     property var _seen: ({})
     property var cards: []
-    property int moreCount: 0
+
+    implicitHeight: listView.height
+    height: listView.height
 
     Ro.RoOptions {
         id: options
@@ -88,7 +91,6 @@ Item {
     function refresh() {
         if (!watchedModel.valid) {
             root.cards = [];
-            root.moreCount = 0;
             return;
         }
 
@@ -177,8 +179,7 @@ Item {
             }
         }
 
-        root.moreCount = Math.max(0, groups.length - root.maxCards);
-        root.cards = groups.slice(0, root.maxCards);
+        root.cards = groups;
     }
 
     function dismiss(card) {
@@ -241,161 +242,161 @@ Item {
         function onDataChanged() { root.refresh(); }
     }
 
-    ColumnLayout {
+    ListView {
+        id: listView
         anchors.left: parent.left
+        anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
+        readonly property real maxHeight: root.maxListHeight > 0
+            ? root.maxListHeight
+            : (Window.height > 0 ? Window.height * 0.5 : 400)
+        height: Math.min(contentHeight, maxHeight)
         spacing: 10
+        clip: true
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.cards
 
-        Repeater {
-            model: root.cards
+        QQC2.ScrollBar.vertical: QQC2.ScrollBar {
+            policy: QQC2.ScrollBar.AsNeeded
+        }
 
-            Rectangle {
-                id: card
-                property var info: modelData
-                readonly property string mode: root.contentMode
+        delegate: Rectangle {
+            id: card
+            property var info: modelData
+            readonly property string mode: root.contentMode
 
-                Layout.fillWidth: true
-                Layout.preferredHeight: cardLayout.implicitHeight + 24
-                radius: 16
-                color: Qt.rgba(0, 0, 0, 0.55)
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
+            width: listView.width
+            height: cardLayout.implicitHeight + 24
+            radius: 16
+            color: Qt.rgba(0, 0, 0, 0.55)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.14)
 
-                RowLayout {
-                    id: cardLayout
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 10
-                    spacing: 12
+            RowLayout {
+                id: cardLayout
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 14
+                anchors.rightMargin: 10
+                spacing: 12
 
-                    Kirigami.Icon {
-                        Layout.preferredWidth: 36
-                        Layout.preferredHeight: 36
-                        Layout.alignment: Qt.AlignTop
-                        source: card.info.applicationIconName || "notifications"
-                        isMask: String(source).endsWith("-symbolic")
-                        color: root.ink
-                    }
+                Kirigami.Icon {
+                    Layout.preferredWidth: 36
+                    Layout.preferredHeight: 36
+                    Layout.alignment: Qt.AlignTop
+                    source: card.info.applicationIconName || "notifications"
+                    isMask: String(source).endsWith("-symbolic")
+                    color: root.ink
+                }
 
-                    ColumnLayout {
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 2
+
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                        spacing: 2
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: card.info.applicationName
-                                color: root.ink
-                                font.family: "Inter"
-                                font.weight: Font.DemiBold
-                                font.pixelSize: 14
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
-
-                            Text {
-                                visible: card.info.count > 1
-                                text: "×" + card.info.count
-                                color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.7)
-                                font.family: "Inter"
-                                font.weight: Font.DemiBold
-                                font.pixelSize: 12
-                            }
-
-                            Text {
-                                text: root.relativeTime(card.info.time)
-                                color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.65)
-                                font.family: "Inter"
-                                font.pixelSize: 11
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
-                        }
+                        spacing: 6
 
                         Text {
                             Layout.fillWidth: true
-                            visible: card.mode === "hidden"
-                            text: i18nd("plasma_applet_org.kde.plasma.notifications", "New notification")
-                            color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.85)
-                            font.family: "Inter"
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            visible: card.mode !== "hidden"
-                            text: card.mode !== "hidden"
-                                  ? (card.info.summary !== ""
-                                     ? card.info.summary
-                                     : i18nd("plasma_applet_org.kde.plasma.notifications", "New notification"))
-                                  : ""
+                            text: card.info.applicationName
                             color: root.ink
                             font.family: "Inter"
-                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 14
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
 
                         Text {
-                            Layout.fillWidth: true
-                            visible: card.mode === "full" && text !== ""
-                            text: card.mode === "full" ? root.cleanBody(card.info.body) : ""
-                            textFormat: Text.PlainText
-                            color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.85)
+                            visible: card.info.count > 1
+                            text: "×" + card.info.count
+                            color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.7)
                             font.family: "Inter"
+                            font.weight: Font.DemiBold
                             font.pixelSize: 12
-                            wrapMode: Text.Wrap
-                            maximumLineCount: 2
+                        }
+
+                        Text {
+                            text: root.relativeTime(card.info.time)
+                            color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.65)
+                            font.family: "Inter"
+                            font.pixelSize: 11
                             elide: Text.ElideRight
+                            maximumLineCount: 1
                         }
                     }
 
-                    Item {
-                        Layout.preferredWidth: 22
-                        Layout.preferredHeight: 22
-                        Layout.alignment: Qt.AlignTop
+                    Text {
+                        Layout.fillWidth: true
+                        visible: card.mode === "hidden"
+                        text: i18nd("plasma_applet_org.kde.plasma.notifications", "New notification")
+                        color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.85)
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                    }
 
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 11
-                            color: closeArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
-                            Kirigami.Icon {
-                                anchors.centerIn: parent
-                                width: 14
-                                height: 14
-                                source: "window-close-symbolic"
-                                isMask: true
-                                color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.75)
-                            }
-                        }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: card.mode !== "hidden"
+                        text: card.mode !== "hidden"
+                              ? (card.info.summary !== ""
+                                 ? card.info.summary
+                                 : i18nd("plasma_applet_org.kde.plasma.notifications", "New notification"))
+                              : ""
+                        color: root.ink
+                        font.family: "Inter"
+                        font.pixelSize: 13
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                    }
 
-                        MouseArea {
-                            id: closeArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: root.dismiss(card.info)
+                    Text {
+                        Layout.fillWidth: true
+                        visible: card.mode === "full" && text !== ""
+                        text: card.mode === "full" ? root.cleanBody(card.info.body) : ""
+                        textFormat: Text.PlainText
+                        color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.85)
+                        font.family: "Inter"
+                        font.pixelSize: 12
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Item {
+                    Layout.preferredWidth: 22
+                    Layout.preferredHeight: 22
+                    Layout.alignment: Qt.AlignTop
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 11
+                        color: closeArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 14
+                            height: 14
+                            source: "window-close-symbolic"
+                            isMask: true
+                            color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.75)
                         }
+                    }
+
+                    MouseArea {
+                        id: closeArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.dismiss(card.info)
                     }
                 }
             }
-        }
-
-        Text {
-            visible: root.moreCount > 0
-            text: i18ndp("plasma_applet_org.kde.plasma.notifications", "+%1 more", "+%1 more", root.moreCount)
-            color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.75)
-            font.family: "Inter"
-            font.pixelSize: 12
-            Layout.leftMargin: 4
         }
     }
 }

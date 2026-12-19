@@ -73,6 +73,51 @@ Item {
     Kirigami.Theme.colorSet: lightScheme ? Kirigami.Theme.Window : Kirigami.Theme.Complementary
     Kirigami.Theme.inherit: false
 
+    readonly property url optionsFile: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/ro-plasma-loginrc"
+
+    Ro.RoOptions {
+        id: roOptions
+        userFile: lockScreenUi.optionsFile
+    }
+
+    function statusRowX() {
+        const pos = roOptions.statusPosition;
+        if (pos === "top-left") {
+            return 32;
+        }
+        if (pos === "bottom-left") {
+            let last = null;
+            if (keyboardButton.visible) {
+                last = keyboardButton;
+            } else if (virtualKeyboardButton.visible) {
+                last = virtualKeyboardButton;
+            }
+            if (last) {
+                return Math.round(footer.x + last.x + last.width + footer.spacing);
+            }
+            return Math.round(footer.x);
+        }
+        if (pos === "clock") {
+            return Math.round(clock.x + (clock.width - statusRow.width) / 2);
+        }
+        return Math.round(lockScreenRoot.width - statusRow.width - 32);
+    }
+
+    function statusRowY() {
+        const pos = roOptions.statusPosition;
+        if (pos === "bottom-left") {
+            return Math.round(footer.y + (footer.height - statusRow.height) / 2);
+        }
+        if (pos === "bottom-right") {
+            const bottomRowTop = battery.visible ? Math.min(actionButtons.y, battery.y) : actionButtons.y;
+            return Math.round(bottomRowTop - statusRow.height - 16);
+        }
+        if (pos === "clock") {
+            return Math.round(clock.y + clock.height + 10);
+        }
+        return 32;
+    }
+
     Connections {
         target: authenticator
         function onFailed(kind) {
@@ -502,41 +547,27 @@ Item {
             }
         }
 
-        // Kilit ekranı bildirimleri: sol tarafta, dikey ortada
+        // Kilit ekranı bildirimleri: solda ya da sağda, dikey ortada
         RoNotifications {
             id: lockNotifications
-            anchors.left: parent.left
-            anchors.leftMargin: 32
             anchors.verticalCenter: parent.verticalCenter
+            x: roOptions.notificationPosition === "right" ? parent.width - width - 32 : 32
             width: Math.min(340, Math.max(200, parent.width * 0.28))
-            userFile: statusRow.optionsFile
+            maxListHeight: parent.height * 0.5
+            userFile: lockScreenUi.optionsFile
             ink: "#FFFFFF"
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
 
-        // Sağ üst durum satırı: ağ, sonra ses düğmesi
-        RowLayout {
+        // Durum satırı: tüm satır tıklanabilir hızlı ayarlar düğmesidir
+        RoQuickSettings {
             id: statusRow
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.topMargin: 32
-            anchors.rightMargin: 32
-            spacing: 16
+            x: lockScreenUi.statusRowX()
+            y: lockScreenUi.statusRowY()
+            userFile: lockScreenUi.optionsFile
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-
-            readonly property url optionsFile: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/ro-plasma-loginrc"
-
-            Ro.RoNetworkStatus {
-                Layout.alignment: Qt.AlignVCenter
-                userFile: statusRow.optionsFile
-            }
-
-            RoVolumeControl {
-                Layout.alignment: Qt.AlignVCenter
-                userFile: statusRow.optionsFile
-            }
         }
 
         // Pil güç düğmesinin sağında, aynı hizada

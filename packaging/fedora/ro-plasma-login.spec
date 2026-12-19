@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.1.7
+Version:        0.1.8
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -60,6 +60,13 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.8-1.roasd1
+- Lock screen: status row above the battery (Do Not Disturb, airplane mode, Bluetooth,
+  network, sound); clicking it opens quick settings with volume, brightness and toggles
+- Lock screen: notifications on the right in a scrollable list
+- New settings: StatusPosition, NotificationPosition, ShowBluetooth, ShowQuickSettings,
+  QuickSettings
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.1.7-1.roasd1
 - Lock and login screen: network status at the top right (ShowNetwork)
 - Lock screen: volume button with slider and mute (ShowVolume)
