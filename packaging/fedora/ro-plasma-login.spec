@@ -8,7 +8,7 @@
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
 Name:           ro-plasma-login
-Version:        0.2.0
+Version:        0.2.1
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -60,6 +60,11 @@ install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xd
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.1-1.roasd1
+- Login screen: keep clock and login form centred on the active screen across geometry changes
+- Login screen: use bluetooth-active-symbolic without extra dimming in RoBluetoothStatus,
+  matching the lock screen status row
+
 * Sat Dec 19 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.0-1.roasd1
 - Lock screen quick settings: replaced round toggles with two-column Control-Center-style
   labelled pill tiles filling the popup width

@@ -17,7 +17,9 @@ import "file:///usr/share/ro-theme/qml/org/ro/theme" as RoTheme
 // Ro giriş ekranı. Görünüm ayarlardan gelir: cam kart ve şafak sahnesi isteğe bağlı.
 Item {
     id: root
-    anchors.fill: parent
+    // QQuickView (SizeRootObjectToView) kök öğeyi doğrudan boyutlandırır
+    implicitWidth: 800
+    implicitHeight: 600
 
     // roSettings eski ikilide olmayabilir, savunmalı oku
     readonly property bool card: typeof roSettings !== "undefined" && roSettings ? roSettings.card === true : false
@@ -145,8 +147,10 @@ Item {
         RoClock {
             id: clock
             visible: PlasmaLogin.Settings.showClock
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.12
+            // Tam genişliğe yayıp iç hizalamayla ortala; geometri değişince kaymasın
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: Math.round(loginScreenRoot.height * 0.12)
             timeSize: 96
         }
 
@@ -170,9 +174,9 @@ Item {
 
         QQC2.StackView {
             id: mainStack
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 40
+            // Pencere boyutu değişince de her zaman ortada kalsın
+            x: Math.round((loginScreenRoot.width - width) / 2)
+            y: Math.round((loginScreenRoot.height - height) / 2 + 40)
             width: 460
             height: 460
             focus: true
