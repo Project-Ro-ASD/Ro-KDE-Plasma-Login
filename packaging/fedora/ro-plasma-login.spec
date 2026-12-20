@@ -13,7 +13,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-plasma-login
-Version:        0.2.4
+Version:        0.2.5
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -70,6 +70,12 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.5-1.roasd1
+- Previews for System Settings: ui/preview/LockScreenPreview.qml and GreeterPreview.qml
+  draw the lock and login screens with unsaved values, without system data
+  (Ro-KDE-SystemSettings Lock/Login Screen Appearance pages)
+- RoOptions: overrides property, read before the files
+
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.4-1.roasd1
 - Bluetooth status: use network-bluetooth-activated-symbolic (with network-bluetooth-symbolic
   fallback) instead of bluetooth-active-symbolic so Breeze renders the Bluetooth glyph
