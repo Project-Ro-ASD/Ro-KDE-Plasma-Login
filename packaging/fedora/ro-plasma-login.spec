@@ -13,7 +13,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-plasma-login
-Version:        0.2.5
+Version:        0.2.6
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -23,9 +23,11 @@ Source0:        https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Login/archive/re
 BuildArch:      noarch
 BuildRequires:  python3
 Requires:       ro-theme
-# The Ro loaders that open these screens live in the patched builds from this repository
-Requires:       plasma-login-manager >= 6.8.4-1.roasd2
-Requires:       kscreenlocker >= 6.8.4-1.roasd1
+# The Ro loaders that open these screens live in the patched builds from this repository.
+# Weak: those builds are x86_64 only and Recommend this package back; a hard Requires
+# left the noarch package unresolvable on aarch64 and made a cycle with them.
+Recommends:     plasma-login-manager >= 6.8.4-1.roasd3
+Recommends:     kscreenlocker >= 6.8.4-1.roasd2
 
 %description
 The Ro-ASD login and lock screen UI for KDE Plasma 6. This package installs the
@@ -70,6 +72,10 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.6-1.roasd1
+- plasma-login-manager and kscreenlocker are Recommends (>= roasd3 / roasd2): the
+  Requires made a dependency cycle and could not resolve on aarch64
+
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.5-1.roasd1
 - Previews for System Settings: ui/preview/LockScreenPreview.qml and GreeterPreview.qml
   draw the lock and login screens with unsaved values, without system data
