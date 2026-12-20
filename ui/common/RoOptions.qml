@@ -194,6 +194,11 @@ Item {
     readonly property string quickSettingsSliders: {
         return readString("QuickSettingsSliders").toLowerCase() === "top" ? "top" : "bottom";
     }
+    // Kilit ekranında Wi-Fi/Bluetooth/uçak modu döşemelerinin değiştirilebilirliği (varsayılan kapalı)
+    readonly property bool quickSettingsNetworkToggles: {
+        const value = readBoolRaw("QuickSettingsNetworkToggles");
+        return value !== undefined ? value : false;
+    }
     readonly property var quickSettings: {
         const defaults = ["wifi", "bluetooth", "airplane", "dnd", "brightness"];
         const source = readStringList("QuickSettings");

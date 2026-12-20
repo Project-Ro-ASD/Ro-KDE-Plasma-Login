@@ -15,14 +15,15 @@ import org.kde.notificationmanager as NotificationManager
 import org.kde.kitemmodels as KItemModels
 import org.kde.plasma.private.brightnesscontrolplugin
 
-import "../common" as Ro
-
-// Kilit ekranı durum satırı ve hızlı ayarlar açılır paneli.
+// Ortak durum satırı ve hızlı ayarlar açılır paneli.
 Item {
     id: root
 
     property url userFile: ""
     property Item wallpaperItem: null
+    property string translationDomain: "kscreenlocker_greet"
+    property bool dndSupported: true
+    property bool brightnessSupported: true
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
     property real textSize: 15
     property real iconSize: 20
@@ -34,15 +35,36 @@ Item {
     PlasmaNM.EnabledConnections { id: enabledConnections }
     PlasmaNM.AvailableDevices { id: availableDevices }
     PlasmaNM.Handler { id: handler }
-    NotificationManager.Settings { id: notificationSettings }
 
-    Ro.RoOptions {
+    Loader {
+        id: dndLoader
+        active: root.dndSupported
+        sourceComponent: Item {
+            property double tick: Date.now()
+            property alias settings: notificationSettings
+
+            NotificationManager.Settings { id: notificationSettings }
+
+            Timer {
+                interval: 30000
+                running: {
+                    tick;
+                    const until = notificationSettings.notificationsInhibitedUntil;
+                    return Boolean(until) && !isNaN(until.getTime()) && Date.now() < until.getTime();
+                }
+                repeat: true
+                onTriggered: tick = Date.now()
+            }
+        }
+    }
+
+    RoOptions {
         id: options
         userFile: root.userFile
     }
 
     // Ağ durumunu yeniden kullan (model ve zamanlayıcı RoNetworkStatus içinde)
-    Ro.RoNetworkStatus {
+    RoNetworkStatus {
         id: networkStatus
         visible: false
         userFile: root.userFile
@@ -131,11 +153,12 @@ Item {
     readonly property string brightnessIcon: brightnessLevel < 0.5
         ? "brightness-low-symbolic"
         : "brightness-high-symbolic"
-    readonly property bool showBrightness: brightnessAvailable
+    readonly property bool showBrightness: root.brightnessSupported
+        && brightnessAvailable
         && options.quickSettings.indexOf("brightness") !== -1
 
     function setBrightnessLevel(value) {
-        if (!brightnessAvailable) {
+        if (!root.brightnessSupported || !brightnessAvailable) {
             return;
         }
         const display = _mainDisplay;
@@ -182,48 +205,44 @@ Item {
 
     // --- Rahatsız etme ---
 
-    property double _dndTick: Date.now()
-    Timer {
-        interval: 30000
-        running: {
-            root._dndTick;
-            const until = notificationSettings.notificationsInhibitedUntil;
-            return Boolean(until) && !isNaN(until.getTime()) && Date.now() < until.getTime();
-        }
-        repeat: true
-        onTriggered: root._dndTick = Date.now()
-    }
-
     // Kilit sürecinde NotificationManager.Server.valid false'tur; bu yüzden ona bağlanmaz.
     readonly property bool dndEnabled: {
-        root._dndTick;
+        if (!root.dndSupported || !dndLoader.item) {
+            return false;
+        }
+        dndLoader.item.tick;
+        const ns = dndLoader.item.settings;
         let inhibited = false;
-        const until = notificationSettings.notificationsInhibitedUntil;
+        const until = ns.notificationsInhibitedUntil;
         if (until && !isNaN(until.getTime())) {
             inhibited = inhibited || (Date.now() < until.getTime());
         }
-        inhibited = inhibited || notificationSettings.notificationsInhibitedByApplication;
-        if (notificationSettings.inhibitNotificationsWhenFullscreen) {
-            inhibited = inhibited || notificationSettings.fullscreenFocused;
+        inhibited = inhibited || ns.notificationsInhibitedByApplication;
+        if (ns.inhibitNotificationsWhenFullscreen) {
+            inhibited = inhibited || ns.fullscreenFocused;
         }
-        if (notificationSettings.inhibitNotificationsWhenScreensMirrored) {
-            inhibited = inhibited || notificationSettings.screensMirrored;
+        if (ns.inhibitNotificationsWhenScreensMirrored) {
+            inhibited = inhibited || ns.screensMirrored;
         }
         return inhibited;
     }
 
     function setDndEnabled(enable) {
+        if (!root.dndSupported || !dndLoader.item) {
+            return;
+        }
+        const ns = dndLoader.item.settings;
         if (enable) {
             const d = new Date();
             d.setFullYear(d.getFullYear() + 1);
-            notificationSettings.notificationsInhibitedUntil = d;
-            notificationSettings.save();
+            ns.notificationsInhibitedUntil = d;
+            ns.save();
         } else {
-            notificationSettings.notificationsInhibitedUntil = undefined;
-            notificationSettings.revokeApplicationInhibitions();
-            notificationSettings.fullscreenFocused = false;
-            notificationSettings.screensMirrored = false;
-            notificationSettings.save();
+            ns.notificationsInhibitedUntil = undefined;
+            ns.revokeApplicationInhibitions();
+            ns.fullscreenFocused = false;
+            ns.screensMirrored = false;
+            ns.save();
         }
     }
 
@@ -232,7 +251,7 @@ Item {
     readonly property var tileKeys: {
         const requested = options.quickSettings;
         const available = {
-            dnd: true,
+            dnd: root.dndSupported,
             wifi: root.wifiAvailable,
             bluetooth: root.bluetoothAvailable,
             airplane: true
@@ -247,7 +266,18 @@ Item {
         return result;
     }
 
+    function isNetworkTile(key) {
+        return key === "wifi" || key === "bluetooth" || key === "airplane";
+    }
+
+    function isTileLocked(key) {
+        return isNetworkTile(key) && !options.quickSettingsNetworkToggles;
+    }
+
     function toggle(key) {
+        if (root.isTileLocked(key)) {
+            return;
+        }
         if (key === "dnd") {
             root.setDndEnabled(!root.dndEnabled);
         } else if (key === "wifi") {
@@ -317,7 +347,7 @@ Item {
         rightPadding: 12
         topPadding: 8
         bottomPadding: 8
-        Accessible.name: i18nd("kscreenlocker_greet", "Quick settings")
+        Accessible.name: i18nd(root.translationDomain, "Quick settings")
         onClicked: {
             if (!options.showQuickSettings) {
                 return;
@@ -395,7 +425,7 @@ Item {
 
             // 4. Rahatsız etme: yalnız açıkken
             Kirigami.Icon {
-                visible: root.dndEnabled
+                visible: root.dndSupported && root.dndEnabled
                 Layout.preferredWidth: root.iconSize
                 Layout.preferredHeight: root.iconSize
                 Layout.alignment: Qt.AlignVCenter
@@ -740,10 +770,10 @@ Item {
                             }
                             readonly property string label: {
                                 switch (tile.tileKey) {
-                                case "dnd": return i18nd("kscreenlocker_greet", "Do Not Disturb");
-                                case "wifi": return i18nd("kscreenlocker_greet", "Wi-Fi");
-                                case "bluetooth": return i18nd("kscreenlocker_greet", "Bluetooth");
-                                case "airplane": return i18nd("kscreenlocker_greet", "Airplane mode");
+                                case "dnd": return i18nd(root.translationDomain, "Do Not Disturb");
+                                case "wifi": return i18nd(root.translationDomain, "Wi-Fi");
+                                case "bluetooth": return i18nd(root.translationDomain, "Bluetooth");
+                                case "airplane": return i18nd(root.translationDomain, "Airplane mode");
                                 }
                                 return "";
                             }
@@ -751,19 +781,19 @@ Item {
                                 switch (tile.tileKey) {
                                 case "dnd":
                                     return root.dndEnabled
-                                        ? i18nd("kscreenlocker_greet", "On")
-                                        : i18nd("kscreenlocker_greet", "Off");
+                                        ? i18nd(root.translationDomain, "On")
+                                        : i18nd(root.translationDomain, "Off");
                                 case "wifi":
                                     if (!root.wifiEnabled) {
-                                        return i18nd("kscreenlocker_greet", "Off");
+                                        return i18nd(root.translationDomain, "Off");
                                     }
                                     if (networkStatus.wirelessConnected && networkStatus.connectionName !== "") {
                                         return networkStatus.connectionName;
                                     }
-                                    return i18nd("kscreenlocker_greet", "On");
+                                    return i18nd(root.translationDomain, "On");
                                 case "bluetooth":
                                     if (!root.bluetoothEnabled) {
-                                        return i18nd("kscreenlocker_greet", "Off");
+                                        return i18nd(root.translationDomain, "Off");
                                     }
                                     const devices = BluezQt.Manager.connectedDevices;
                                     const count = devices ? devices.length : 0;
@@ -776,11 +806,11 @@ Item {
                                             return name;
                                         }
                                     }
-                                    return i18nd("kscreenlocker_greet", "On");
+                                    return i18nd(root.translationDomain, "On");
                                 case "airplane":
                                     return root.airplaneEnabled
-                                        ? i18nd("kscreenlocker_greet", "On")
-                                        : i18nd("kscreenlocker_greet", "Off");
+                                        ? i18nd(root.translationDomain, "On")
+                                        : i18nd(root.translationDomain, "Off");
                                 }
                                 return "";
                             }
@@ -804,14 +834,20 @@ Item {
                             readonly property color fg: tile.active
                                 ? Kirigami.Theme.highlightedTextColor
                                 : "#FFFFFF"
+                            readonly property bool locked: root.isTileLocked(tile.tileKey)
 
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
                             implicitHeight: 52
-                            hoverEnabled: true
-                            focusPolicy: Qt.TabFocus
+                            hoverEnabled: !tile.locked
+                            focusPolicy: tile.locked ? Qt.NoFocus : Qt.TabFocus
                             Accessible.name: tile.label
-                            onClicked: root.toggle(tile.tileKey)
+                            Accessible.description: tile.locked ? i18nd(root.translationDomain, "Locked") : ""
+                            onClicked: {
+                                if (!tile.locked) {
+                                    root.toggle(tile.tileKey);
+                                }
+                            }
 
                             background: Rectangle {
                                 radius: 12
@@ -827,8 +863,21 @@ Item {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    color: Qt.rgba(1, 1, 1, tile.down ? 0.14 : (tile.hovered ? 0.08 : 0))
+                                    color: Qt.rgba(1, 1, 1, tile.locked ? 0 : (tile.down ? 0.14 : (tile.hovered ? 0.08 : 0)))
                                     Behavior on color { ColorAnimation { duration: 100 } }
+                                }
+
+                                Kirigami.Icon {
+                                    visible: tile.locked
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    anchors.margins: 6
+                                    width: 12
+                                    height: 12
+                                    source: "object-locked"
+                                    isMask: true
+                                    color: tile.fg
+                                    opacity: 0.75
                                 }
                             }
 

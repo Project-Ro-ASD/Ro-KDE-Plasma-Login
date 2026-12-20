@@ -562,7 +562,7 @@ Item {
         }
 
         // Durum satırı: tüm satır tıklanabilir hızlı ayarlar düğmesidir
-        RoQuickSettings {
+        Ro.RoQuickSettings {
             id: statusRow
             x: lockScreenUi.statusRowX()
             y: lockScreenUi.statusRowY()
