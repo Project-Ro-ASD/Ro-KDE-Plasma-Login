@@ -73,13 +73,10 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 - Bluetooth status: use network-bluetooth-activated-symbolic (with network-bluetooth-symbolic
   fallback) instead of bluetooth-active-symbolic so Breeze renders the Bluetooth glyph
 - Power confirmation dialog: darken backdrop from 60% to 85% opacity
-- Bottom-right layout: move battery to the footer line with percentage left of the icon
-  (new labelFirst property on RoBattery), right-align the power button above it, and place
-  the status row above the power button
-- Bottom-right spacing: battery sits in the corner like KDE's footer; power button and status
-  row 16 px from the right edge with equal 12 px gaps between status row, power button and battery
-- Battery: smaller pill (75%), percentage hidden by default (ShowBatteryPercentage=true shows it);
-  login screen power button 40 px like the lock screen
+- Bottom right: the Ro battery moves into the status row, right of the volume icon, sized like
+  the other icons (new RoBattery labelFirst/showLabel/pillScale, RoQuickSettings showBattery);
+  percentage hidden by default (ShowBatteryPercentage=true shows it, left of the icon)
+- Power button 16 px from the bottom-right corner, 40 px on both screens
 
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.3-1.roasd1
 - Login screen: use the shared RoQuickSettings panel for the status row with volume slider

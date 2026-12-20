@@ -573,20 +573,6 @@ Item {
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
 
-        // Pil en alt satırda, alt çubuğun sağ ucunda; yüzde simgenin solunda
-        Ro.RoBattery {
-            id: battery
-            vertical: roOptions.batteryStyle === "vertical"
-            labelFirst: true
-            showLabel: roOptions.showBatteryPercentage
-            pillScale: 0.75
-            // KDE'deki gibi sağ alt köşeye yapışık
-            anchors.right: parent.right
-            anchors.rightMargin: footer.anchors.margins * 2
-            anchors.verticalCenter: footer.verticalCenter
-            opacity: lockScreenRoot.uiVisible ? 1 : 0
-            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-        }
 
 
         // Power menu button bottom-right (Ro style)
@@ -598,8 +584,8 @@ Item {
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
             anchors.right: parent.right
             anchors.rightMargin: 16
-            anchors.bottom: footer.top
-            anchors.bottomMargin: 12
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
 
             // Sıra: kullanıcı değiştir, uyku, hazırda beklet, yeniden başlat, kapat (güç düğmesinden sola doğru)
             entries: [

@@ -32,7 +32,9 @@ RowLayout {
     readonly property color fillColor: low ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.highlightColor
 
     spacing: Kirigami.Units.smallSpacing
-    visible: batteryControl.hasInternalBatteries
+    // Dahili pil var mı (masaüstünde yok)
+    readonly property bool available: batteryControl.hasInternalBatteries
+    visible: available
     layoutDirection: root.labelFirst ? Qt.RightToLeft : Qt.LeftToRight
 
     Item {

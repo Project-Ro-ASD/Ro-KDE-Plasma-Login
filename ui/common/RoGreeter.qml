@@ -232,20 +232,6 @@ Item {
             }
         }
 
-        // Pil en alt satırda, alt çubuğun sağ ucunda; yüzde simgenin solunda
-        RoBattery {
-            id: battery
-            vertical: options.batteryStyle === "vertical"
-            labelFirst: true
-            showLabel: options.showBatteryPercentage
-            pillScale: 0.75
-            // KDE'deki gibi sağ alt köşeye yapışık
-            anchors.right: parent.right
-            anchors.rightMargin: footer.anchors.margins * 2
-            anchors.verticalCenter: footer.verticalCenter
-            opacity: loginScreenRoot.uiVisible ? 1 : 0
-            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-        }
 
         // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun üstünde sağa yaslı
         RoPowerMenu {
@@ -255,8 +241,8 @@ Item {
             iconSize: 20
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-            anchors.bottom: footer.top
-            anchors.bottomMargin: 12
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
             anchors.right: parent.right
             anchors.rightMargin: 16
 
