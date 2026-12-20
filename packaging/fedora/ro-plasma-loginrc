@@ -10,6 +10,8 @@ ShowBluetooth=true
 QuickSettings=wifi,bluetooth,airplane,dnd,brightness
 # QuickSettingsSliders=bottom
 # QuickSettingsOpacity=30
+# Kilitli/uykudaki bilgisayarda ağın kapatılmasını önlemek için varsayılan kapalı
+# QuickSettingsNetworkToggles=false
 # BatteryStyle=vertical
 NotificationContent=hidden
 NotificationApps=
