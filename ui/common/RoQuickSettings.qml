@@ -408,7 +408,8 @@ Item {
                 Layout.preferredWidth: root.iconSize
                 Layout.preferredHeight: root.iconSize
                 Layout.alignment: Qt.AlignVCenter
-                source: "bluetooth-active-symbolic"
+                source: "network-bluetooth-activated-symbolic"
+                fallback: "network-bluetooth-symbolic"
                 color: root.ink
                 isMask: true
             }

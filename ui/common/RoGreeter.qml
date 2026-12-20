@@ -57,7 +57,9 @@ Item {
         if (pos === "clock" && clock.visible) {
             return Math.round(clock.x + (clock.width - statusRow.width) / 2);
         }
-        return Math.round(loginScreenRoot.width - statusRow.width - 32);
+        // Sağ altta güç düğmesiyle aynı sağ boşluk
+        const right = pos === "bottom-right" ? 16 : 32;
+        return Math.round(loginScreenRoot.width - statusRow.width - right);
     }
 
     function greeterStatusY() {
@@ -66,8 +68,7 @@ Item {
             return Math.round(loginScreenRoot.height - statusRow.height - 32);
         }
         if (pos === "bottom-right") {
-            const bottomRowTop = battery.visible ? Math.min(actions.y, battery.y) : actions.y;
-            return Math.round(bottomRowTop - statusRow.height - 16);
+            return Math.round(actions.y - statusRow.height - 4);
         }
         if (pos === "clock" && clock.visible) {
             return Math.round(clock.y + clock.height + 10);
@@ -231,26 +232,28 @@ Item {
             }
         }
 
-        // Pil sağ altta, güç düğmesinin sağında ve aynı dikey hizada
+        // Pil en alt satırda, alt çubuğun sağ ucunda; yüzde simgenin solunda
         RoBattery {
             id: battery
             vertical: options.batteryStyle === "vertical"
+            labelFirst: true
+            // KDE'deki gibi sağ alt köşeye yapışık
             anchors.right: parent.right
-            anchors.rightMargin: 32
-            anchors.verticalCenter: actions.verticalCenter
+            anchors.rightMargin: footer.anchors.margins * 2
+            anchors.verticalCenter: footer.verticalCenter
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
 
-        // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun üstünde ve pilin solunda
+        // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun üstünde sağa yaslı
         RoPowerMenu {
             id: actions
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
             anchors.bottom: footer.top
-            anchors.bottomMargin: 32
-            anchors.right: battery.visible ? battery.left : parent.right
-            anchors.rightMargin: battery.visible ? 16 : 32
+            anchors.bottomMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 16
 
             // Sıra: diğer kullanıcı, uyku, yeniden başlat, kapat (güç düğmesinden sola doğru)
             entries: [

@@ -202,7 +202,7 @@ Item {
         padding: 0
         QQC2.Overlay.modal: Item {}
         background: Rectangle {
-            color: Qt.rgba(0, 0, 0, 0.6)
+            color: Qt.rgba(0, 0, 0, 0.85)
         }
 
         enter: Transition {

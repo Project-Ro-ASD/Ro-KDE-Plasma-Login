@@ -32,7 +32,7 @@ RowLayout {
         return String(device.friendlyName || device.name || device.remoteName || "");
     }
     // Kilit ekranı durum satırıyla aynı simge; bağlı cihaz yoksa da soluklaştırılmaz
-    readonly property string iconName: "bluetooth-active-symbolic"
+    readonly property string iconName: "network-bluetooth-activated-symbolic"
 
     RoOptions {
         id: options
@@ -46,6 +46,7 @@ RowLayout {
         Layout.preferredWidth: Math.round(root.textSize * 1.35)
         Layout.preferredHeight: Math.round(root.textSize * 1.35)
         source: root.iconName
+        fallback: "network-bluetooth-symbolic"
         color: root.ink
         isMask: true
     }

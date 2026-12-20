@@ -14,6 +14,8 @@ RowLayout {
     property real fontSize: Kirigami.Theme.defaultFont.pointSize
     // Dikey (varsayılan) ya da yatay hap
     property bool vertical: true
+    // Yüzde yazısı simgenin solunda olsun mu
+    property bool labelFirst: false
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     BatteryControlModel {
@@ -27,6 +29,7 @@ RowLayout {
 
     spacing: Kirigami.Units.smallSpacing
     visible: batteryControl.hasInternalBatteries
+    layoutDirection: root.labelFirst ? Qt.RightToLeft : Qt.LeftToRight
 
     Item {
         id: pill
