@@ -5,9 +5,10 @@ Usage: python3 packaging/fedora/kscreenlocker/apply-ro-asd-spec.py <path/to/kscr
 
 Adds only:
   - our patch (patches/kscreenlocker/0001-ro-lockscreen-loader.patch)
-  - Requires: ro-plasma-login
+  - Recommends: ro-plasma-login (weak: the loader does nothing without it,
+    and a hard Requires made it a dependency cycle with ro-plasma-login)
   - Provides: ro-plasma-login-loader = 1
-  - the roasd1 release tag and a changelog entry
+  - the roasd2 release tag and a changelog entry
 Fedora's own build steps, file list and dependencies are left untouched.
 The spec is edited in place; run it on a fresh copy of Fedora's spec.
 """
@@ -17,7 +18,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-RELEASE_TAG = "roasd1"
+RELEASE_TAG = "roasd2"
 PATCH_DIR = ROOT / "patches" / "kscreenlocker"
 
 
@@ -66,7 +67,7 @@ def main():
         sys.exit("no BuildRequires lines found")
     last_buildrequires = buildrequires_lines[-1]
     insert_pos = last_buildrequires.end()
-    insert_text = "\nRequires:      ro-plasma-login\n"
+    insert_text = "\nRecommends:    ro-plasma-login\n"
     insert_text += "# Ro-ASD: contract version of the Ro lockscreen loader this build understands\n"
     insert_text += "Provides:      ro-plasma-login-loader = 1\n"
     spec = spec[:insert_pos] + insert_text + spec[insert_pos:]

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # For each package copy the .fedora spec to a temp dir, run the apply script,
-# assert Release ends with .roasd1, our patch is listed, Requires ro-plasma-login is present,
+# assert Release ends with .roasdN, our patch is listed, Recommends ro-plasma-login is present,
 # and the patch applies after Fedora's patches with `patch -p1 --fuzz=0` on the tarball.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,12 +43,12 @@ check_package() {
     fi
     echo "  Patch entries: $patch_count ✓"
 
-    # Check Requires ro-plasma-login is present
-    if ! grep -q '^Requires:      ro-plasma-login$' "$tmpdir/${pkg_name}.spec"; then
-        echo "FAIL: 'Requires: ro-plasma-login' not found"
+    # Check Recommends ro-plasma-login is present
+    if ! grep -q '^Recommends:    ro-plasma-login$' "$tmpdir/${pkg_name}.spec"; then
+        echo "FAIL: 'Recommends: ro-plasma-login' not found"
         exit 1
     fi
-    echo "  Requires: ro-plasma-login ✓"
+    echo "  Recommends: ro-plasma-login ✓"
 
     # Check Provides ro-plasma-login-loader = 1
     if ! grep -q '^Provides:      ro-plasma-login-loader = 1$' "$tmpdir/${pkg_name}.spec"; then
