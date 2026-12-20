@@ -41,6 +41,12 @@ ui_files = [
     "ui/lockscreen/MediaControls.qml",
     "ui/lockscreen/LockOsd.qml",
     "ui/lockscreen/qmldir",
+    "ui/preview/LockScreenPreview.qml",
+    "ui/preview/GreeterPreview.qml",
+    "ui/preview/PreviewBattery.qml",
+    "ui/preview/PreviewForm.qml",
+    "ui/preview/PreviewRound.qml",
+    "ui/preview/PreviewWallpaper.qml",
 ]
 for rel in ui_files:
     if not (ROOT / rel).exists():
