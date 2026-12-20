@@ -7,6 +7,11 @@
 # Config: /etc/xdg/ro-plasma-loginrc with [General] Card=false (see README.md).
 # tools/check-patches.sh already checks patches against the Plasma 6.8.4 tarballs.
 
+# QML files keep their build time: with the default clamp every build of a day gets the same mtime,
+# and Qt's QML disk cache (checked by source mtime only) keeps running the old compiled QML after an
+# update — the greeter in /var/lib/plasmalogin/.cache, the lock screen in the user's cache.
+%global clamp_mtime_to_source_date_epoch 0
+
 Name:           ro-plasma-login
 Version:        0.2.1
 Release:        1.roasd1%{?dist}
@@ -53,6 +58,10 @@ cp -r ui/lockscreen %{buildroot}%{_datadir}/ro-plasma-login/
 
 mkdir -p %{buildroot}%{_sysconfdir}/xdg
 install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xdg/ro-plasma-loginrc
+
+%post
+# Drop the greeter's compiled QML so the new files are used at the next login screen.
+rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 
 %files
 %license LICENSE
