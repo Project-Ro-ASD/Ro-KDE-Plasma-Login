@@ -163,6 +163,11 @@ Item {
         return value !== undefined ? value : showVolume;
     }
     readonly property bool showBluetooth: readBool("ShowBluetooth")
+    // Pil yüzdesi yazısı; varsayılan gizli
+    readonly property bool showBatteryPercentage: {
+        const value = readBoolRaw("ShowBatteryPercentage");
+        return value !== undefined ? value : false;
+    }
     readonly property bool showNotifications: readBool("ShowNotifications")
     readonly property string notificationContent: {
         const value = readString("NotificationContent").toLowerCase();

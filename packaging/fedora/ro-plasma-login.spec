@@ -78,6 +78,8 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
   the status row above the power button
 - Bottom-right spacing: battery sits in the corner like KDE's footer; power button and status
   row 16 px from the right edge with equal 12 px gaps between status row, power button and battery
+- Battery: smaller pill (75%), percentage hidden by default (ShowBatteryPercentage=true shows it);
+  login screen power button 40 px like the lock screen
 
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.3-1.roasd1
 - Login screen: use the shared RoQuickSettings panel for the status row with volume slider

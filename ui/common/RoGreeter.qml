@@ -237,6 +237,8 @@ Item {
             id: battery
             vertical: options.batteryStyle === "vertical"
             labelFirst: true
+            showLabel: options.showBatteryPercentage
+            pillScale: 0.75
             // KDE'deki gibi sağ alt köşeye yapışık
             anchors.right: parent.right
             anchors.rightMargin: footer.anchors.margins * 2
@@ -248,6 +250,9 @@ Item {
         // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun üstünde sağa yaslı
         RoPowerMenu {
             id: actions
+            // Kilit ekranıyla aynı boy
+            diameter: 40
+            iconSize: 20
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
             anchors.bottom: footer.top

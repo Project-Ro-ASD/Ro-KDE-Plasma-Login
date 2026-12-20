@@ -578,6 +578,8 @@ Item {
             id: battery
             vertical: roOptions.batteryStyle === "vertical"
             labelFirst: true
+            showLabel: roOptions.showBatteryPercentage
+            pillScale: 0.75
             // KDE'deki gibi sağ alt köşeye yapışık
             anchors.right: parent.right
             anchors.rightMargin: footer.anchors.margins * 2
