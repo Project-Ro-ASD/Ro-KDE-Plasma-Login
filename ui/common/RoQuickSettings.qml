@@ -24,6 +24,7 @@ Item {
     property string translationDomain: "kscreenlocker_greet"
     property bool dndSupported: true
     property bool brightnessSupported: true
+    property bool networkTogglesAllowed: true
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
     property real textSize: 15
     property real iconSize: 20
@@ -271,7 +272,7 @@ Item {
     }
 
     function isTileLocked(key) {
-        return isNetworkTile(key) && !options.quickSettingsNetworkToggles;
+        return isNetworkTile(key) && (!root.networkTogglesAllowed || !options.quickSettingsNetworkToggles);
     }
 
     function toggle(key) {

@@ -13,7 +13,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-plasma-login
-Version:        0.2.2
+Version:        0.2.3
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -69,6 +69,14 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.3-1.roasd1
+- Login screen: use the shared RoQuickSettings panel for the status row with volume slider
+  and status-only (always locked) Wi-Fi, Bluetooth and airplane mode tiles
+- Login screen: replace KDE's stock footer battery with RoBattery at the bottom right,
+  matching the lock screen placement next to the power menu
+- Quick settings: add networkTogglesAllowed property (default true) so the login screen
+  can keep network tiles locked regardless of QuickSettingsNetworkToggles
+
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.2-1.roasd1
 - Quick settings: lock Wi-Fi, Bluetooth and airplane mode tiles by default so they are
   status-only (configurable with QuickSettingsNetworkToggles=false|true)

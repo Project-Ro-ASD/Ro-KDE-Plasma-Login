@@ -7,9 +7,10 @@ import QtQuick.Controls as QQC2
 
 import org.kde.kirigami as Kirigami
 import org.kde.breeze.components as BreezeComponents
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
+import org.kde.plasma.workspace.components as PW
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
-import org.kde.plasma.workspace.loginlockscreen as LoginLockScreen
 
 import org.kde.plasma.login as PlasmaLogin
 import "file:///usr/share/ro-theme/qml/org/ro/theme" as RoTheme
@@ -54,18 +55,19 @@ Item {
             return 32;
         }
         if (pos === "clock" && clock.visible) {
-            return Math.round(clock.x + (clock.width - greeterStatusRow.width) / 2);
+            return Math.round(clock.x + (clock.width - statusRow.width) / 2);
         }
-        return Math.round(loginScreenRoot.width - greeterStatusRow.width - 32);
+        return Math.round(loginScreenRoot.width - statusRow.width - 32);
     }
 
     function greeterStatusY() {
         const pos = options.statusPosition;
         if (pos === "bottom-left") {
-            return Math.round(loginScreenRoot.height - greeterStatusRow.height - 32);
+            return Math.round(loginScreenRoot.height - statusRow.height - 32);
         }
         if (pos === "bottom-right") {
-            return Math.round(actions.y - greeterStatusRow.height - 16);
+            const bottomRowTop = battery.visible ? Math.min(actions.y, battery.y) : actions.y;
+            return Math.round(bottomRowTop - statusRow.height - 16);
         }
         if (pos === "clock" && clock.visible) {
             return Math.round(clock.y + clock.height + 10);
@@ -154,22 +156,19 @@ Item {
             timeSize: 96
         }
 
-        // Ağ ve Bluetooth durumu; StatusPosition ile taşınabilir
-        RowLayout {
-            id: greeterStatusRow
+        // Durum satırı ve hızlı ayarlar paneli; ağ döşemeleri giriş ekranında salt okunurdur
+        RoQuickSettings {
+            id: statusRow
             x: root.greeterStatusX()
             y: root.greeterStatusY()
-            spacing: 16
+            userFile: ""
+            wallpaperItem: null
+            translationDomain: "plasma_login"
+            dndSupported: false
+            brightnessSupported: false
+            networkTogglesAllowed: false
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-
-            RoNetworkStatus {
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            RoBluetoothStatus {
-                Layout.alignment: Qt.AlignVCenter
-            }
         }
 
         QQC2.StackView {
@@ -232,15 +231,26 @@ Item {
             }
         }
 
-        // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun (ve pilin) üstünde tek yuvarlak düğme
+        // Pil sağ altta, güç düğmesinin sağında ve aynı dikey hizada
+        RoBattery {
+            id: battery
+            vertical: options.batteryStyle === "vertical"
+            anchors.right: parent.right
+            anchors.rightMargin: 32
+            anchors.verticalCenter: actions.verticalCenter
+            opacity: loginScreenRoot.uiVisible ? 1 : 0
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+        }
+
+        // Güç ve kullanıcı menüsü: sağ altta, alt çubuğun üstünde ve pilin solunda
         RoPowerMenu {
             id: actions
             opacity: loginScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
             anchors.bottom: footer.top
             anchors.bottomMargin: 32
-            anchors.right: parent.right
-            anchors.rightMargin: 32
+            anchors.right: battery.visible ? battery.left : parent.right
+            anchors.rightMargin: battery.visible ? 16 : 32
 
             // Sıra: diğer kullanıcı, uyku, yeniden başlat, kapat (güç düğmesinden sola doğru)
             entries: [
@@ -282,9 +292,74 @@ Item {
             ]
         }
 
-        LoginLockScreen.Footer {
+        RowLayout {
             id: footer
-            onOskActivated: userListComponent.mainPasswordBox.forceActiveFocus()
+            anchors {
+                bottom: parent.bottom
+                left: parent.left
+                right: parent.right
+                margins: Kirigami.Units.smallSpacing
+            }
+            spacing: Kirigami.Units.smallSpacing
+
+            PlasmaComponents3.ToolButton {
+                id: virtualKeyboardButton
+
+                focusPolicy: Qt.TabFocus
+                text: Keyboards.KWinVirtualKeyboard.visible
+                    ? i18ndc("plasma_login", "@action:button", "Hide On-Screen Keyboard")
+                    : i18ndc("plasma_login", "@action:button", "Show On-Screen Keyboard")
+                icon.name: Keyboards.KWinVirtualKeyboard.visible ? "input-keyboard-virtual-hide" : "input-keyboard-virtual-show"
+                onClicked: {
+                    if (Keyboards.KWinVirtualKeyboard.visible) {
+                        Keyboards.KWinVirtualKeyboard.active = false;
+                    } else {
+                        // Parola kutusu odak kaybetmesin, ekran klavyesi tuşları ona gitsin
+                        userListComponent.mainPasswordBox.forceActiveFocus();
+                        Keyboards.KWinVirtualKeyboard.forceActivate();
+                    }
+                }
+
+                Layout.fillHeight: true
+                containmentMask: Item {
+                    parent: virtualKeyboardButton
+                    anchors.fill: parent
+                    anchors.leftMargin: -footer.anchors.margins
+                    anchors.bottomMargin: -footer.anchors.margins
+                }
+            }
+
+            PlasmaComponents3.ToolButton {
+                id: keyboardButton
+
+                focusPolicy: Qt.TabFocus
+                Accessible.description: i18ndc("plasma_login", "Button to change keyboard layout", "Switch layout")
+                icon.name: "input-keyboard"
+
+                PW.KeyboardLayoutSwitcher {
+                    id: keyboardLayoutSwitcher
+
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                }
+
+                text: keyboardLayoutSwitcher.layoutNames.longName
+                onClicked: keyboardLayoutSwitcher.keyboardLayout.switchToNextLayout()
+
+                visible: keyboardLayoutSwitcher.hasMultipleKeyboardLayouts
+
+                Layout.fillHeight: true
+                containmentMask: Item {
+                    parent: keyboardButton
+                    anchors.fill: parent
+                    anchors.leftMargin: virtualKeyboardButton.visible ? 0 : -footer.anchors.margins
+                    anchors.bottomMargin: -footer.anchors.margins
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
         }
     }
 
