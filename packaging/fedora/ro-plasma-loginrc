@@ -13,6 +13,7 @@ QuickSettings=wifi,bluetooth,airplane,dnd,brightness
 # Kilitli/uykudaki bilgisayarda ağın kapatılmasını önlemek için varsayılan kapalı
 # QuickSettingsNetworkToggles=false
 # BatteryStyle=vertical
+# ShowBatteryPercentage=false
 NotificationContent=hidden
 NotificationApps=
 NotificationBlockedApps=

@@ -100,7 +100,9 @@ Item {
         if (pos === "clock") {
             return Math.round(clock.x + (clock.width - statusRow.width) / 2);
         }
-        return Math.round(lockScreenRoot.width - statusRow.width - 32);
+        // Sağ altta güç düğmesiyle aynı sağ boşluk
+        const right = pos === "bottom-right" ? 16 : 32;
+        return Math.round(lockScreenRoot.width - statusRow.width - right);
     }
 
     function statusRowY() {
@@ -109,8 +111,7 @@ Item {
             return Math.round(footer.y + (footer.height - statusRow.height) / 2);
         }
         if (pos === "bottom-right") {
-            const bottomRowTop = battery.visible ? Math.min(actionButtons.y, battery.y) : actionButtons.y;
-            return Math.round(bottomRowTop - statusRow.height - 16);
+            return Math.round(actionButtons.y - statusRow.height - 4);
         }
         if (pos === "clock") {
             return Math.round(clock.y + clock.height + 10);
@@ -572,16 +573,6 @@ Item {
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
         }
 
-        // Pil güç düğmesinin sağında, aynı hizada
-        Ro.RoBattery {
-            id: battery
-            vertical: roOptions.batteryStyle === "vertical"
-            anchors.right: parent.right
-            anchors.rightMargin: 32
-            anchors.verticalCenter: actionButtons.verticalCenter
-            opacity: lockScreenRoot.uiVisible ? 1 : 0
-            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-        }
 
 
         // Power menu button bottom-right (Ro style)
@@ -591,10 +582,10 @@ Item {
             iconSize: 20
             opacity: lockScreenRoot.uiVisible ? 1 : 0
             Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
-            anchors.right: battery.visible ? battery.left : parent.right
-            anchors.rightMargin: battery.visible ? 16 : 32
-            anchors.bottom: footer.top
-            anchors.bottomMargin: 32
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
 
             // Sıra: kullanıcı değiştir, uyku, hazırda beklet, yeniden başlat, kapat (güç düğmesinden sola doğru)
             entries: [

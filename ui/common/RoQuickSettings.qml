@@ -25,6 +25,8 @@ Item {
     property bool dndSupported: true
     property bool brightnessSupported: true
     property bool networkTogglesAllowed: true
+    // Durum satırının en sağında Ro pili
+    property bool showBattery: true
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
     property real textSize: 15
     property real iconSize: 20
@@ -408,7 +410,8 @@ Item {
                 Layout.preferredWidth: root.iconSize
                 Layout.preferredHeight: root.iconSize
                 Layout.alignment: Qt.AlignVCenter
-                source: "bluetooth-active-symbolic"
+                source: "network-bluetooth-activated-symbolic"
+                fallback: "network-bluetooth-symbolic"
                 color: root.ink
                 isMask: true
             }
@@ -443,6 +446,18 @@ Item {
                 source: root.volumeIcon
                 color: root.ink
                 isMask: true
+            }
+
+            // 6. Pil: en sağda, simgelerle aynı boyda
+            RoBattery {
+                id: statusBattery
+                visible: root.showBattery && available
+                Layout.alignment: Qt.AlignVCenter
+                vertical: options.batteryStyle === "vertical"
+                labelFirst: true
+                showLabel: options.showBatteryPercentage
+                pillScale: root.iconSize / 30
+                ink: root.ink
             }
         }
     }

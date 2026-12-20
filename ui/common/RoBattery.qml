@@ -14,6 +14,12 @@ RowLayout {
     property real fontSize: Kirigami.Theme.defaultFont.pointSize
     // Dikey (varsayılan) ya da yatay hap
     property bool vertical: true
+    // Yüzde yazısı simgenin solunda olsun mu
+    property bool labelFirst: false
+    // Yüzde yazısı (BatteryPercentage); varsayılan gizli
+    property bool showLabel: true
+    // Hap boyutu çarpanı (1 = 30x13 px)
+    property real pillScale: 1
     property color ink: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF"
 
     BatteryControlModel {
@@ -26,12 +32,15 @@ RowLayout {
     readonly property color fillColor: low ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.highlightColor
 
     spacing: Kirigami.Units.smallSpacing
-    visible: batteryControl.hasInternalBatteries
+    // Dahili pil var mı (masaüstünde yok)
+    readonly property bool available: batteryControl.hasInternalBatteries
+    visible: available
+    layoutDirection: root.labelFirst ? Qt.RightToLeft : Qt.LeftToRight
 
     Item {
         id: pill
-        Layout.preferredWidth: root.vertical ? 13 : 30
-        Layout.preferredHeight: root.vertical ? 30 : 13
+        Layout.preferredWidth: Math.round((root.vertical ? 13 : 30) * root.pillScale)
+        Layout.preferredHeight: Math.round((root.vertical ? 30 : 13) * root.pillScale)
         Layout.alignment: Qt.AlignVCenter
 
         // Yatay çizilen hap dikeyde ortasından -90° döndürülür (uç yukarı bakar)
@@ -41,6 +50,7 @@ RowLayout {
         height: 13
         anchors.centerIn: parent
         rotation: root.vertical ? -90 : 0
+        scale: root.pillScale
 
         // Pil gövdesi (26x13, 1.5 px çizgi)
         Rectangle {
@@ -116,6 +126,7 @@ RowLayout {
 
     PlasmaComponents3.Label {
         id: batteryLabel
+        visible: root.showLabel
         font.pointSize: root.fontSize
         text: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "%1%", root.percent)
         textFormat: Text.PlainText

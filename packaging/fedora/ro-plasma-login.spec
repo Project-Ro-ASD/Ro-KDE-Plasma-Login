@@ -13,7 +13,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-plasma-login
-Version:        0.2.3
+Version:        0.2.4
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -69,6 +69,15 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.4-1.roasd1
+- Bluetooth status: use network-bluetooth-activated-symbolic (with network-bluetooth-symbolic
+  fallback) instead of bluetooth-active-symbolic so Breeze renders the Bluetooth glyph
+- Power confirmation dialog: darken backdrop from 60% to 85% opacity
+- Bottom right: the Ro battery moves into the status row, right of the volume icon, sized like
+  the other icons (new RoBattery labelFirst/showLabel/pillScale, RoQuickSettings showBattery);
+  percentage hidden by default (ShowBatteryPercentage=true shows it, left of the icon)
+- Power button 16 px from the bottom-right corner, 40 px on both screens
+
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.3-1.roasd1
 - Login screen: use the shared RoQuickSettings panel for the status row with volume slider
   and status-only (always locked) Wi-Fi, Bluetooth and airplane mode tiles
