@@ -31,8 +31,8 @@ RowLayout {
         }
         return String(device.friendlyName || device.name || device.remoteName || "");
     }
-    readonly property string iconName: "network-bluetooth-activated-symbolic"
-    readonly property bool dimmed: connectedCount === 0
+    // Kilit ekranı durum satırıyla aynı simge; bağlı cihaz yoksa da soluklaştırılmaz
+    readonly property string iconName: "bluetooth-active-symbolic"
 
     RoOptions {
         id: options
@@ -46,9 +46,7 @@ RowLayout {
         Layout.preferredWidth: Math.round(root.textSize * 1.35)
         Layout.preferredHeight: Math.round(root.textSize * 1.35)
         source: root.iconName
-        color: root.dimmed
-            ? Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.55)
-            : root.ink
+        color: root.ink
         isMask: true
     }
 
