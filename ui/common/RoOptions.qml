@@ -19,6 +19,30 @@ Item {
     // sync() sonrası değerlerin yeniden okunması için
     property int _revision: 0
 
+    // Önizleme: kaydedilmemiş değerler (anahtar adları dosyadakiyle aynı); dosyalardan önce okunur.
+    // Boşken davranış değişmez.
+    property var overrides: ({})
+
+    function hasOverride(key) {
+        const map = root.overrides;
+        return map !== undefined && map !== null && typeof map === "object"
+            && map[key] !== undefined && map[key] !== null && String(map[key]).trim() !== "";
+    }
+
+    function overrideBool(key) {
+        if (!root.hasOverride(key)) {
+            return undefined;
+        }
+        return root.parseBool({ value: function () { return root.overrides[key]; } }, key);
+    }
+
+    function overrideString(key) {
+        if (!root.hasOverride(key)) {
+            return undefined;
+        }
+        return root.parseString({ value: function () { return root.overrides[key]; } }, key);
+    }
+
     function parseBool(settings, key) {
         if (!settings) {
             return undefined;
@@ -42,6 +66,10 @@ Item {
 
     function readBoolRaw(key) {
         root._revision;
+        const forced = root.overrideBool(key);
+        if (forced !== undefined) {
+            return forced;
+        }
         const user = root.parseBool(userSettingsLoader.item, key);
         if (user !== undefined) {
             return user;
@@ -68,6 +96,10 @@ Item {
 
     function readString(key) {
         root._revision;
+        const forced = root.overrideString(key);
+        if (forced !== undefined) {
+            return forced;
+        }
         const user = root.parseString(userSettingsLoader.item, key);
         if (user !== undefined) {
             return user;
@@ -110,6 +142,12 @@ Item {
 
     function readStringList(key) {
         root._revision;
+        if (root.hasOverride(key)) {
+            const forced = root.parseStringList({ value: function () { return root.overrides[key]; } }, key);
+            if (forced !== undefined) {
+                return forced;
+            }
+        }
         const user = root.parseStringList(userSettingsLoader.item, key);
         if (user !== undefined) {
             return user;
@@ -139,6 +177,12 @@ Item {
 
     function readStyleInt(key, fallback) {
         root._revision;
+        if (root.hasOverride(key)) {
+            const forced = root.parseIntRaw({ value: function () { return root.overrides[key]; } }, key);
+            if (forced !== undefined) {
+                return forced;
+            }
+        }
         const user = root.parseIntRaw(userStyleSettingsLoader.item, key);
         if (user !== undefined) {
             return user;

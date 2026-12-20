@@ -55,6 +55,7 @@ mkdir -p %{buildroot}%{_datadir}/ro-plasma-login
 cp -r ui/common %{buildroot}%{_datadir}/ro-plasma-login/
 cp -r ui/greeter %{buildroot}%{_datadir}/ro-plasma-login/
 cp -r ui/lockscreen %{buildroot}%{_datadir}/ro-plasma-login/
+cp -r ui/preview %{buildroot}%{_datadir}/ro-plasma-login/
 
 mkdir -p %{buildroot}%{_sysconfdir}/xdg
 install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xdg/ro-plasma-loginrc

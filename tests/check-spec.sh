@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The spec installs ui/{common,greeter,lockscreen}, matches VERSION, and the tarball source is correct.
+# The spec installs ui/{common,greeter,lockscreen,preview}, matches VERSION, and the tarball source is correct.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 spec=packaging/fedora/ro-plasma-login.spec
@@ -15,7 +15,7 @@ grep -q '^Source0:[[:space:]]*https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Lo
 files_section=$(awk '/^%files$/{flag=1; next} /^%changelog$/{flag=0} flag' "$spec")
 missing=0
 echo "$files_section" | grep -qx '%{_datadir}/ro-plasma-login/' || { echo "spec %files must own %{_datadir}/ro-plasma-login/"; missing=1; }
-for d in common greeter lockscreen; do
+for d in common greeter lockscreen preview; do
   [[ -d "ui/$d" ]] || { echo "ui/$d missing"; missing=1; }
   grep -q "cp -r ui/$d " "$spec" || { echo "spec %install does not copy ui/$d"; missing=1; }
 done
