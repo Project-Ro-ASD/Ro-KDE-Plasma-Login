@@ -5,7 +5,8 @@ Usage: python3 packaging/fedora/plasma-login-manager/apply-ro-asd-spec.py <path/
 
 Adds only:
   - our patch (patches/plasma-login-manager/0001-ro-greeter-loader.patch)
-  - Requires: ro-plasma-login
+  - Recommends: ro-plasma-login (weak: the loader does nothing without it,
+    and a hard Requires made it a dependency cycle with ro-plasma-login)
   - Provides: ro-plasma-login-loader = 1
   - the roasdN release tag and a changelog entry
 Fedora's own build steps, file list and dependencies are left untouched.
@@ -17,7 +18,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-RELEASE_TAG = "roasd2"
+RELEASE_TAG = "roasd3"
 PATCH_DIR = ROOT / "patches" / "plasma-login-manager"
 
 
@@ -66,7 +67,7 @@ def main():
         sys.exit("no Requires lines found")
     last_requires = requires_lines[-1]
     insert_pos = last_requires.end()
-    insert_text = "Requires:      ro-plasma-login\n"
+    insert_text = "Recommends:    ro-plasma-login\n"
     insert_text += "# Ro-ASD: contract version of the Ro greeter loader this build understands\n"
     insert_text += "Provides:      ro-plasma-login-loader = 1\n"
     spec = spec[:insert_pos] + insert_text + spec[insert_pos:]
