@@ -33,9 +33,7 @@ Item {
     readonly property var allowedApps: options.notificationApps
     readonly property var blockedApps: options.notificationBlockedApps
 
-    NM.WatchedNotificationsModel {
-        id: watchedModel
-    }
+    readonly property NM.WatchedNotificationsModel watchedModel: LockNotifications.model
 
     function cleanBody(text) {
         return String(text || "")
@@ -89,22 +87,22 @@ Item {
     }
 
     function refresh() {
-        if (!watchedModel.valid) {
+        if (!root.watchedModel.valid) {
             root.cards = [];
             return;
         }
 
         let rowCount = 0;
         try {
-            rowCount = watchedModel.rowCount();
+            rowCount = root.watchedModel.rowCount();
         } catch (e) {
             rowCount = 0;
         }
 
         const rows = [];
         for (let i = 0; i < rowCount; ++i) {
-            const idx = watchedModel.index(i, 0);
-            const read = role => watchedModel.data(idx, role);
+            const idx = root.watchedModel.index(i, 0);
+            const read = role => root.watchedModel.data(idx, role);
             const desktopEntry = String(read(NM.Notifications.DesktopEntryRole) || "");
             if (!root.allowed(desktopEntry, String(read(NM.Notifications.ApplicationNameRole) || ""))) {
                 continue;
@@ -211,7 +209,7 @@ Item {
         return i18ndcp("ro-plasma-login", "Notification was added days ago, keep short", "%1 d", "%1 d", days);
     }
 
-    visible: options.showNotifications && watchedModel.valid && cards.length > 0
+    visible: options.showNotifications && root.watchedModel.valid && cards.length > 0
 
     Timer {
         interval: 60000
@@ -233,7 +231,7 @@ Item {
     onCardsChanged: root._timeTick = Date.now()
 
     Connections {
-        target: watchedModel
+        target: root.watchedModel
         function onValidChanged() { root.refresh(); }
         function onRowsInserted() { root.refresh(); }
         function onRowsRemoved() { root.refresh(); }
