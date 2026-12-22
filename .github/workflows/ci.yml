@@ -38,6 +38,28 @@ jobs:
       - name: Spec lists every file and matches VERSION
         run: bash tests/check-spec.sh
 
+  translations:
+    runs-on: ubuntu-24.04
+    container:
+      image: registry.fedoraproject.org/fedora:44
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      # Only the catalogs are needed, so the packages are unpacked instead of installing Plasma.
+      - name: Get KDE's Turkish catalogs from the Fedora packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf install -y python3 gettext cpio
+          mkdir /tmp/kde
+          cd /tmp/kde
+          dnf download --arch=x86_64 plasma-desktop plasma-login-manager plasma-nm plasma-pa powerdevil
+          for rpm in *.rpm; do
+            rpm2cpio "$rpm" | cpio -idm --quiet './usr/share/locale/tr/*'
+          done
+      - name: Every text has a translation in the catalog it names
+        run: python3 tests/check-translations.py /tmp/kde/usr/share/locale
+
   qml:
     runs-on: ubuntu-24.04
     steps:

@@ -1,0 +1,90 @@
+# Spanish translation of the Ro-ASD login and lock screen.
+# Only texts without a match in KDE's own catalogs; see docs/KATKI.md.
+# SPDX-FileCopyrightText: 2026 Project Ro-ASD
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ro-plasma-login\n"
+"Report-Msgid-Bugs-To: https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Login/issues\n"
+"PO-Revision-Date: 2026-12-22 00:00+0300\n"
+"Last-Translator: Project Ro-ASD\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ui/common/RoGreeter.qml
+msgctxt "@action:button"
+msgid "Show On-Screen Keyboard"
+msgstr "Mostrar teclado virtual"
+
+#: ui/common/RoGreeter.qml
+msgctxt "@action:button"
+msgid "Hide On-Screen Keyboard"
+msgstr "Ocultar teclado virtual"
+
+#: ui/common/RoQuickSettings.qml
+msgid "Quick settings"
+msgstr "Ajustes rápidos"
+
+#: ui/common/RoQuickSettings.qml
+msgid "Do Not Disturb"
+msgstr "No molestar"
+
+#: ui/common/RoQuickSettings.qml
+msgid "Airplane mode"
+msgstr "Modo avión"
+
+#: ui/common/RoQuickSettings.qml
+msgid "On"
+msgstr "Activado"
+
+#: ui/common/RoQuickSettings.qml
+msgid "Off"
+msgstr "Desactivado"
+
+#: ui/common/RoQuickSettings.qml
+msgid "Locked"
+msgstr "Bloqueado"
+
+#: ui/common/RoBluetoothStatus.qml ui/common/RoQuickSettings.qml
+msgid "%1 device"
+msgid_plural "%1 devices"
+msgstr[0] "%1 dispositivo"
+msgstr[1] "%1 dispositivos"
+
+#: ui/lockscreen/RoNotifications.qml
+msgid "Application"
+msgstr "Aplicación"
+
+#: ui/lockscreen/RoNotifications.qml
+msgid "New notification"
+msgstr "Notificación nueva"
+
+#: ui/lockscreen/RoNotifications.qml
+msgctxt "Notification was added less than a minute ago, keep short"
+msgid "now"
+msgstr "ahora"
+
+#: ui/lockscreen/RoNotifications.qml
+msgctxt "Notification was added minutes ago, keep short"
+msgid "%1 min"
+msgid_plural "%1 min"
+msgstr[0] "%1 min"
+msgstr[1] "%1 min"
+
+#: ui/lockscreen/RoNotifications.qml
+msgctxt "Notification was added hours ago, keep short"
+msgid "%1 h"
+msgid_plural "%1 h"
+msgstr[0] "%1 h"
+msgstr[1] "%1 h"
+
+#: ui/lockscreen/RoNotifications.qml
+msgctxt "Notification was added days ago, keep short"
+msgid "%1 d"
+msgid_plural "%1 d"
+msgstr[0] "%1 d"
+msgstr[1] "%1 d"

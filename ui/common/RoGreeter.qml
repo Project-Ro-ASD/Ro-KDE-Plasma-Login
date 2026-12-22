@@ -164,7 +164,6 @@ Item {
             y: root.greeterStatusY()
             userFile: ""
             wallpaperItem: null
-            translationDomain: "plasma_login"
             dndSupported: false
             brightnessSupported: false
             networkTogglesAllowed: false
@@ -301,8 +300,8 @@ Item {
 
                 focusPolicy: Qt.TabFocus
                 text: Keyboards.KWinVirtualKeyboard.visible
-                    ? i18ndc("plasma_login", "@action:button", "Hide On-Screen Keyboard")
-                    : i18ndc("plasma_login", "@action:button", "Show On-Screen Keyboard")
+                    ? i18ndc("ro-plasma-login", "@action:button", "Hide On-Screen Keyboard")
+                    : i18ndc("ro-plasma-login", "@action:button", "Show On-Screen Keyboard")
                 icon.name: Keyboards.KWinVirtualKeyboard.visible ? "input-keyboard-virtual-hide" : "input-keyboard-virtual-show"
                 onClicked: {
                     if (Keyboards.KWinVirtualKeyboard.visible) {

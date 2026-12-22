@@ -9,6 +9,7 @@ Ro-ASD giriş ekranı (plasma-login-manager) ve kilit ekranı (kscreenlocker) i�
 - `ui/common/`: iki ekranın ortak Ro bileşenleri (saat, avatar, giriş kutusu, yuvarlak düğme, hızlı ayarlar).
 - `ui/greeter/`, `ui/lockscreen/`: ekranların giriş dosyaları.
 - `ui/preview/`: Sistem Ayarları'nın gösterdiği küçük, etkileşimsiz önizlemeler (`/usr/share/ro-plasma-login/preview/`). Sistem verisi okumaz, kimlik doğrulaması yapmaz; kaydedilmemiş değerlerle 1280x800 tasarım boyutunda çizer, çağıran ölçekler. `LockScreenPreview`: `options` (ro-plasma-loginrc anahtarları: `Card`, `StatusPosition`, `NotificationPosition`, `NotificationContent`, `ShowNotifications`, `ShowQuickSettings`, `QuickSettingsSliders`, `QuickSettingsOpacity`, `BatteryStyle`), `wallpaper`, `accent`, `userName`. `GreeterPreview`: `card`, `followAccent`, `tintWallpaper`, `accent`, `wallpaper`, `userName`. `RoOptions.overrides` aynı anahtarları dosyalardan önce okutur.
+- `po/`: KDE sözlüklerinde karşılığı olmayan metinlerin çevirileri (`ro-plasma-login` sözlüğü).
 - `tools/`: deneme araçları (konteynerde ekran dışı çizim ve görüntü alma; `dev-0001-grab-hook.patch` yalnız deneme içindir,
   pakete girmez).
 

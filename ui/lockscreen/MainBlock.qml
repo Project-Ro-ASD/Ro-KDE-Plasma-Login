@@ -199,7 +199,7 @@ SessionManagementScreen {
                     id: passwordBox
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
-                    placeholderText: i18ndc("kscreenlocker_greet", "@info:placeholder in text field", "Password")
+                    placeholderText: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:placeholder in text field", "Password")
                     focus: true
                     visible: userList.selectedNeedsPassword
                     font.family: "Inter"
@@ -241,7 +241,7 @@ SessionManagementScreen {
                     filled: true
                     diameter: 44
                     iconSize: 20
-                    text: i18ndc("kscreenlocker_greet", "@action:button accessible only", "Unlock")
+                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button accessible only", "Unlock")
                     icon.name: LayoutMirroring.enabled ? "go-previous" : "go-next"
                     onClicked: sessionManager.startLogin()
                     Keys.onEnterPressed: clicked()
@@ -265,11 +265,11 @@ SessionManagementScreen {
             // SessionManagementScreen'in kendi sütununda Ro formunun üstüne biniyorlardı.
             FailableLabel {
                 kind: ScreenLocker.Authenticator.Fingerprint
-                label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your fingerprint on the reader)")
+                label: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:usagetip", "(or scan your fingerprint on the reader)")
             }
             FailableLabel {
                 kind: ScreenLocker.Authenticator.Smartcard
-                label: i18ndc("kscreenlocker_greet", "@info:usagetip", "(or scan your smartcard)")
+                label: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:usagetip", "(or scan your smartcard)")
             }
 
             ColumnLayout {

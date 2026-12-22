@@ -57,8 +57,8 @@ Item {
                     text: model.track.length > 0
                             ? model.track
                             : (model.playbackStatus > Mpris.PlaybackStatus.Stopped
-                                ? i18ndc("kscreenlocker_greet", "@info:status", "No title")
-                                : i18ndc("kscreenlocker_greet", "@info:status", "No media playing"))
+                                ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "No title")
+                                : i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "No media playing"))
                     textFormat: Text.PlainText
                     wrapMode: Text.NoWrap
                 }
@@ -86,7 +86,7 @@ Item {
                     fadeoutTimer.running = false
                     model.container.Previous()
                 }
-                Accessible.name: i18ndc("kscreenlocker_greet", "@action:button Accessible only", "Previous track")
+                Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Accessible only", "Previous track")
             }
 
             PlasmaComponents3.ToolButton {
@@ -98,7 +98,7 @@ Item {
                     fadeoutTimer.running = false
                     model.container.PlayPause()
                 }
-                Accessible.name: i18ndc("kscreenlocker_greet", "@action:button Accessible only", "Play or Pause media")
+                Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Accessible only", "Play or Pause media")
             }
 
             PlasmaComponents3.ToolButton {
@@ -108,7 +108,7 @@ Item {
                 enabled: model.canGoNext
                 focusPolicy: Qt.TabFocus
                 icon.name: LayoutMirroring.enabled ? "media-skip-backward" : "media-skip-forward"
-                Accessible.name: i18ndc("kscreenlocker_greet", "@action:button Accessible only", "Next track")
+                Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Accessible only", "Next track")
                 onClicked: {
                     fadeoutTimer.running = false
                     model.container.Next()

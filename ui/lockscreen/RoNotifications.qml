@@ -111,7 +111,7 @@ Item {
             }
             const summary = String(read(NM.Notifications.SummaryRole) || "");
             const body = String(read(NM.Notifications.BodyRole) || "");
-            const appName = String(read(NM.Notifications.ApplicationNameRole) || desktopEntry || i18nd("plasma_applet_org.kde.plasma.notifications", "Application"));
+            const appName = String(read(NM.Notifications.ApplicationNameRole) || desktopEntry || i18nd("ro-plasma-login", "Application"));
             const appIcon = String(read(NM.Notifications.ApplicationIconNameRole) || read(NM.Notifications.IconNameRole) || "");
             const idValue = read(NM.Notifications.IdRole);
             const id = (idValue === undefined || idValue === null || String(idValue) === "")
@@ -198,17 +198,17 @@ Item {
         }
         const minutes = Math.floor((Date.now() - time) / 60000);
         if (minutes < 1) {
-            return i18ndc("plasma_applet_org.kde.plasma.notifications", "Notification was added less than a minute ago, keep short", "now");
+            return i18ndc("ro-plasma-login", "Notification was added less than a minute ago, keep short", "now");
         }
         if (minutes < 60) {
-            return i18ndcp("plasma_applet_org.kde.plasma.notifications", "Notification was added minutes ago, keep short", "%1 min", "%1 min", minutes);
+            return i18ndcp("ro-plasma-login", "Notification was added minutes ago, keep short", "%1 min", "%1 min", minutes);
         }
         const hours = Math.floor(minutes / 60);
         if (hours < 24) {
-            return i18ndcp("plasma_applet_org.kde.plasma.notifications", "Notification was added hours ago, keep short", "%1 h", "%1 h", hours);
+            return i18ndcp("ro-plasma-login", "Notification was added hours ago, keep short", "%1 h", "%1 h", hours);
         }
         const days = Math.floor(hours / 24);
-        return i18ndcp("plasma_applet_org.kde.plasma.notifications", "Notification was added days ago, keep short", "%1 d", "%1 d", days);
+        return i18ndcp("ro-plasma-login", "Notification was added days ago, keep short", "%1 d", "%1 d", days);
     }
 
     visible: options.showNotifications && watchedModel.valid && cards.length > 0
@@ -333,7 +333,7 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         visible: card.mode === "hidden"
-                        text: i18nd("plasma_applet_org.kde.plasma.notifications", "New notification")
+                        text: i18nd("ro-plasma-login", "New notification")
                         color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.85)
                         font.family: "Inter"
                         font.pixelSize: 13
@@ -347,7 +347,7 @@ Item {
                         text: card.mode !== "hidden"
                               ? (card.info.summary !== ""
                                  ? card.info.summary
-                                 : i18nd("plasma_applet_org.kde.plasma.notifications", "New notification"))
+                                 : i18nd("ro-plasma-login", "New notification"))
                               : ""
                         color: root.ink
                         font.family: "Inter"
