@@ -13,6 +13,7 @@ This directory contains the Ro lock screen QML that replaces the KDE lock screen
 | `LockOsd.qml` | `.../LockOsd.qml` | On-screen display for brightness/volume; unchanged except SPDX. |
 | `MediaControls.qml` | `.../MediaControls.qml` | MPRIS media controls; unchanged except SPDX. |
 | `NoPasswordUnlock.qml` | `.../NoPasswordUnlock.qml` | Passwordless unlock screen. Uses RoAvatar and centered layout matching Ro greeter. |
+| `RoWallpaperFader.qml` | `org.kde.breeze.components` `WallpaperFader.qml` | Brightness factor of the light scheme; see below. |
 | `qmldir` | `.../qmldir` | Exports PasswordSync singleton. |
 
 ## Intentionally Left Out / Differences
@@ -22,7 +23,7 @@ This directory contains the Ro lock screen QML that replaces the KDE lock screen
 - **Session action buttons** (Sleep, Hibernate, Switch User) in `MainBlock`: Kept as `PlasmaComponents3.Button` rather than `RoRoundButton` because they are textual toolbar buttons, not icon-only round buttons.
 - **Authentication type selector** (fingerprint, smartcard, etc.): Kept as KDE's `PlasmaComponents3.Button` row; not restyled to Ro because it appears only when multiple authenticators exist.
 - **Virtual keyboard / keyboard layout footer**: Kept as KDE's `PlasmaComponents3.ToolButton` with containment masks for Fitts's law compliance.
-- **WallpaperFader**: Kept from KDE; drives wallpaper cross-fade and clock/footer visibility.
+- **RoWallpaperFader**: Copy of KDE's WallpaperFader; drives wallpaper cross-fade and clock/footer visibility. Only the light scheme's brightness factor differs (1.05 instead of 1.6), because 1.6 turned Ro's light wallpapers plain white.
 - **Dawn scene**: Not included. The lock screen uses the system `wallpaper` item directly; `roSettings.background === "dawn"` is a greeter-only feature.
 - **Multi-screen state sync** (`GreeterState`): Not needed; kscreenlocker handles single-screen lock screen state.
 

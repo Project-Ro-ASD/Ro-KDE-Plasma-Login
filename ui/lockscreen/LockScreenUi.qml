@@ -297,7 +297,7 @@ Item {
 
         Component.onCompleted: launchAnimation.start();
 
-        WallpaperFader {
+        RoWallpaperFader {
             id: wallpaperFader
             anchors.fill: parent
             state: lockScreenRoot.uiVisible ? "on" : "off"
