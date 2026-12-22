@@ -13,7 +13,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-plasma-login
-Version:        0.2.7
+Version:        0.2.8
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -81,6 +81,9 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Tue Dec 22 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.8-1.roasd1
+- Quick settings: volume and brightness controls have accessible names
+
 * Tue Dec 22 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.7-1.roasd1
 - Lock screen texts use KDE's plasma_shell_org.kde.plasma.desktop catalog again:
   kscreenlocker_greet has no translation for them, so they stayed in English
