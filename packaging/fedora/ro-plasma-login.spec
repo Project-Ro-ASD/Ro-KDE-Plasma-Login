@@ -88,6 +88,7 @@ rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 - New ro-plasma-login catalog (Turkish, Spanish) for the texts KDE does not have:
   on-screen keyboard button, quick settings, notification times
 - tests/check-translations.py checks every text against the catalog it names
+- Load the unlock page of accounts without a password (missing QtQuick.Layouts import)
 
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.6-1.roasd1
 - plasma-login-manager and kscreenlocker are Recommends (>= roasd3 / roasd2): the
