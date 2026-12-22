@@ -13,7 +13,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-plasma-login
-Version:        0.2.6
+Version:        0.2.7
 Release:        1.roasd1%{?dist}
 Summary:        Ro-ASD login and lock screen UI for KDE Plasma
 License:        GPL-3.0-or-later
@@ -21,6 +21,7 @@ URL:            https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Login
 Source0:        https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Login/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
 BuildArch:      noarch
+BuildRequires:  gettext
 BuildRequires:  python3
 Requires:       ro-theme
 # The Ro loaders that open these screens live in the patched builds from this repository.
@@ -50,7 +51,7 @@ A configuration file /etc/xdg/ro-plasma-loginrc controls the glass card style:
 %autosetup -p1 -n Ro-KDE-Plasma-Login-%{version}
 
 %build
-# No compilation needed; pure QML and assets.
+# Nothing to compile; the message catalogs are built in %%install.
 
 %install
 mkdir -p %{buildroot}%{_datadir}/ro-plasma-login
@@ -62,16 +63,35 @@ cp -r ui/preview %{buildroot}%{_datadir}/ro-plasma-login/
 mkdir -p %{buildroot}%{_sysconfdir}/xdg
 install -Dm0644 packaging/fedora/ro-plasma-loginrc %{buildroot}%{_sysconfdir}/xdg/ro-plasma-loginrc
 
+# Texts that KDE's own catalogs do not have
+for po in po/*/%{name}.po; do
+    lang=$(basename $(dirname $po))
+    install -d %{buildroot}%{_datadir}/locale/$lang/LC_MESSAGES
+    msgfmt -c -o %{buildroot}%{_datadir}/locale/$lang/LC_MESSAGES/%{name}.mo $po
+done
+%find_lang %{name}
+
 %post
 # Drop the greeter's compiled QML so the new files are used at the next login screen.
 rm -rf /var/lib/plasmalogin/.cache/plasma-login-greeter/qmlcache || :
 
-%files
+%files -f %{name}.lang
 %license LICENSE
 %config(noreplace) %{_sysconfdir}/xdg/ro-plasma-loginrc
 %{_datadir}/ro-plasma-login/
 
 %changelog
+* Tue Dec 22 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.7-1.roasd1
+- Lock screen texts use KDE's plasma_shell_org.kde.plasma.desktop catalog again:
+  kscreenlocker_greet has no translation for them, so they stayed in English
+- Battery, network and Wi-Fi/Bluetooth texts use the catalogs that translate them
+- New ro-plasma-login catalog (Turkish, Spanish) for the texts KDE does not have:
+  on-screen keyboard button, quick settings, notification times
+- tests/check-translations.py checks every text against the catalog it names
+- Light scheme: keep the wallpaper visible on the lock screen; it was washed out to
+  plain white (RoWallpaperFader)
+- Load the unlock page of accounts without a password (missing QtQuick.Layouts import)
+
 * Sun Dec 20 2026 Ro-ASD Maintainers <maintainers@project-ro-asd.org> - 0.2.6-1.roasd1
 - plasma-login-manager and kscreenlocker are Recommends (>= roasd3 / roasd2): the
   Requires made a dependency cycle and could not resolve on aarch64

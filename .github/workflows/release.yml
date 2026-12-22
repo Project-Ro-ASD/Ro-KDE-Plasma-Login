@@ -160,6 +160,10 @@ jobs:
           rpm -q --requires -p release-rpms/ro-plasma-login-[0-9]*.noarch.rpm | grep -qx ro-theme
           rpm -q --recommends -p release-rpms/ro-plasma-login-[0-9]*.noarch.rpm | grep -qx 'plasma-login-manager >= 6.8.4-1.roasd3'
           rpm -q --recommends -p release-rpms/ro-plasma-login-[0-9]*.noarch.rpm | grep -qx 'kscreenlocker >= 6.8.4-1.roasd2'
+          # The fedora container image installs only English %lang files, so check the
+          # catalogs in the package payload instead of on disk.
+          rpm -qlp release-rpms/ro-plasma-login-[0-9]*.noarch.rpm | grep -x '/usr/share/locale/tr/LC_MESSAGES/ro-plasma-login.mo' > /dev/null
+          rpm -qlp release-rpms/ro-plasma-login-[0-9]*.noarch.rpm | grep -x '/usr/share/locale/es/LC_MESSAGES/ro-plasma-login.mo' > /dev/null
           rpm -i --nodeps release-rpms/ro-plasma-login-[0-9]*.noarch.rpm
           rpm -q ro-plasma-login
           # Verify the installed files exist

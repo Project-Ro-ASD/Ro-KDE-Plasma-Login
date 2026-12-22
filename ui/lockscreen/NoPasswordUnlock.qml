@@ -5,6 +5,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 import QtQuick
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import org.kde.plasma.components as PlasmaComponents3
@@ -43,7 +44,7 @@ SessionManagementScreen {
             id: loginButton
             focus: true
             Layout.alignment: Qt.AlignHCenter
-            text: i18ndc("kscreenlocker_greet", "@action:button no-password unlock", "Unlock")
+            text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button no-password unlock", "Unlock")
             icon.name: "unlock"
             onClicked: Qt.quit();
             Keys.onEnterPressed: clicked()

@@ -149,7 +149,7 @@ RowLayout {
     Text {
         text: root.connected
             ? root.connectionName
-            : i18nd("plasmanetworkmanagement-libs", "Not connected")
+            : i18ndc("plasmanetworkmanagement-libs", "description of unconnected network interface state", "Not connected")
         color: root.ink
         font.family: "Inter"
         font.weight: Font.DemiBold

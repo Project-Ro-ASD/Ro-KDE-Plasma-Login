@@ -12,13 +12,17 @@ grep -q '^Source0:[[:space:]]*https://github.com/Project-Ro-ASD/Ro-KDE-Plasma-Lo
   || { echo "spec Source0 does not match expected GitHub archive URL"; exit 1; }
 
 # The whole tree is owned as one directory, so new files under ui/ need no spec change
-files_section=$(awk '/^%files$/{flag=1; next} /^%changelog$/{flag=0} flag' "$spec")
+files_section=$(awk '/^%files( |$)/{flag=1; next} /^%changelog$/{flag=0} flag' "$spec")
 missing=0
 echo "$files_section" | grep -qx '%{_datadir}/ro-plasma-login/' || { echo "spec %files must own %{_datadir}/ro-plasma-login/"; missing=1; }
 for d in common greeter lockscreen preview; do
   [[ -d "ui/$d" ]] || { echo "ui/$d missing"; missing=1; }
   grep -q "cp -r ui/$d " "$spec" || { echo "spec %install does not copy ui/$d"; missing=1; }
 done
+
+# Our own message catalogs (po/) are installed with their %lang tags
+grep -qx '%find_lang %{name}' "$spec" && grep -qx '%files -f %{name}.lang' "$spec" \
+  || { echo "spec must install the ro-plasma-login catalogs with %find_lang"; missing=1; }
 
 # Also check the rc file (uses %{_sysconfdir} macro)
 rc_installed="%{_sysconfdir}/xdg/ro-plasma-loginrc"

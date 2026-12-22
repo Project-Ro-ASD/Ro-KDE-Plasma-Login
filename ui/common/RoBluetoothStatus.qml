@@ -23,7 +23,7 @@ RowLayout {
             return "";
         }
         if (root.connectedCount > 1) {
-            return i18ndp("plasma_applet_org.kde.plasma.bluetooth", "%1 device", "%1 devices", root.connectedCount);
+            return i18ndp("ro-plasma-login", "%1 device", "%1 devices", root.connectedCount);
         }
         const device = root.connectedDevices[0];
         if (!device) {

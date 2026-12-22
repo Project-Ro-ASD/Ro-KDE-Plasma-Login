@@ -128,10 +128,10 @@ RowLayout {
         id: batteryLabel
         visible: root.showLabel
         font.pointSize: root.fontSize
-        text: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "%1%", root.percent)
+        text: i18ndc("plasma_applet_org.kde.plasma.battery", "Placeholder is battery percentage", "%1%", root.percent)
         textFormat: Text.PlainText
         color: root.ink
-        Accessible.name: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Battery at %1%", root.percent)
+        Accessible.name: i18nd("plasma_applet_org.kde.plasma.battery", "Battery at %1%", root.percent)
         Layout.alignment: Qt.AlignVCenter
     }
 }

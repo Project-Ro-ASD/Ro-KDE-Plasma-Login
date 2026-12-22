@@ -125,7 +125,7 @@ Item {
             if (kind != 0) { // if this is coming from the noninteractive authenticators
                 return;
             }
-            const msg = i18ndc("kscreenlocker_greet", "@info:status", "Unlocking failed");
+            const msg = i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed");
             lockScreenUi.handleMessage(msg);
             root.clearPassword();
             authenticator.startAuthenticating();
@@ -297,7 +297,7 @@ Item {
 
         Component.onCompleted: launchAnimation.start();
 
-        WallpaperFader {
+        RoWallpaperFader {
             id: wallpaperFader
             anchors.fill: parent
             state: lockScreenRoot.uiVisible ? "on" : "off"
@@ -393,7 +393,7 @@ Item {
                                 root.notification = ""
                                 mainBlock.passwordInputVisible = false
                                 lockScreenUi.handleMessage(KI18n.i18ndc(
-                                    "kscreenlocker_greet",
+                                    "plasma_shell_org.kde.plasma.desktop",
                                     "@info:status",
                                     "This authentication method is not functioning correctly. Please try another method, and check your system configuration."))
                             }
@@ -429,10 +429,10 @@ Item {
                 notificationMessage: {
                     const parts = [];
                     if (capsLockState.locked) {
-                        parts.push(i18ndc("kscreenlocker_greet", "@info:status", "Caps Lock is on"));
+                        parts.push(i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Caps Lock is on"));
                     }
                     if (accessibilityStatus.slowKeysEnabled) {
-                        parts.push(i18ndc("kscreenlocker_greet", "@info:status", "Slow Keys are enabled"));
+                        parts.push(i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Slow Keys are enabled"));
                     }
                     if (root.notification) {
                         parts.push(root.notification);
@@ -494,7 +494,7 @@ Item {
                 id: virtualKeyboardButton
 
                 focusPolicy: Qt.TabFocus
-                text: i18ndc("kscreenlocker_greet", "Button to show/hide virtual keyboard", "Virtual Keyboard")
+                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "Button to show/hide virtual keyboard", "Virtual Keyboard")
                 icon.name: Keyboards.KWinVirtualKeyboard.visible ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
                 onClicked: {
                     if (Keyboards.KWinVirtualKeyboard.visible) {
@@ -520,7 +520,7 @@ Item {
                 id: keyboardButton
 
                 focusPolicy: Qt.TabFocus
-                Accessible.description: i18ndc("kscreenlocker_greet", "Button to change keyboard layout", "Switch layout")
+                Accessible.description: i18ndc("plasma_shell_org.kde.plasma.desktop", "Button to change keyboard layout", "Switch layout")
                 icon.name: "input-keyboard"
 
                 PW.KeyboardLayoutSwitcher {

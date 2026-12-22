@@ -21,7 +21,6 @@ Item {
 
     property url userFile: ""
     property Item wallpaperItem: null
-    property string translationDomain: "kscreenlocker_greet"
     property bool dndSupported: true
     property bool brightnessSupported: true
     property bool networkTogglesAllowed: true
@@ -350,7 +349,7 @@ Item {
         rightPadding: 12
         topPadding: 8
         bottomPadding: 8
-        Accessible.name: i18nd(root.translationDomain, "Quick settings")
+        Accessible.name: i18nd("ro-plasma-login", "Quick settings")
         onClicked: {
             if (!options.showQuickSettings) {
                 return;
@@ -786,10 +785,10 @@ Item {
                             }
                             readonly property string label: {
                                 switch (tile.tileKey) {
-                                case "dnd": return i18nd(root.translationDomain, "Do Not Disturb");
-                                case "wifi": return i18nd(root.translationDomain, "Wi-Fi");
-                                case "bluetooth": return i18nd(root.translationDomain, "Bluetooth");
-                                case "airplane": return i18nd(root.translationDomain, "Airplane mode");
+                                case "dnd": return i18nd("ro-plasma-login", "Do Not Disturb");
+                                case "wifi": return i18nd("plasmanetworkmanagement-libs", "Wi-Fi");
+                                case "bluetooth": return i18nd("plasmanetworkmanagement-libs", "Bluetooth");
+                                case "airplane": return i18nd("ro-plasma-login", "Airplane mode");
                                 }
                                 return "";
                             }
@@ -797,24 +796,24 @@ Item {
                                 switch (tile.tileKey) {
                                 case "dnd":
                                     return root.dndEnabled
-                                        ? i18nd(root.translationDomain, "On")
-                                        : i18nd(root.translationDomain, "Off");
+                                        ? i18nd("ro-plasma-login", "On")
+                                        : i18nd("ro-plasma-login", "Off");
                                 case "wifi":
                                     if (!root.wifiEnabled) {
-                                        return i18nd(root.translationDomain, "Off");
+                                        return i18nd("ro-plasma-login", "Off");
                                     }
                                     if (networkStatus.wirelessConnected && networkStatus.connectionName !== "") {
                                         return networkStatus.connectionName;
                                     }
-                                    return i18nd(root.translationDomain, "On");
+                                    return i18nd("ro-plasma-login", "On");
                                 case "bluetooth":
                                     if (!root.bluetoothEnabled) {
-                                        return i18nd(root.translationDomain, "Off");
+                                        return i18nd("ro-plasma-login", "Off");
                                     }
                                     const devices = BluezQt.Manager.connectedDevices;
                                     const count = devices ? devices.length : 0;
                                     if (count > 1) {
-                                        return i18ndp("plasma_applet_org.kde.plasma.bluetooth", "%1 device", "%1 devices", count);
+                                        return i18ndp("ro-plasma-login", "%1 device", "%1 devices", count);
                                     }
                                     if (count === 1 && devices[0]) {
                                         const name = String(devices[0].friendlyName || devices[0].name || devices[0].remoteName || "");
@@ -822,11 +821,11 @@ Item {
                                             return name;
                                         }
                                     }
-                                    return i18nd(root.translationDomain, "On");
+                                    return i18nd("ro-plasma-login", "On");
                                 case "airplane":
                                     return root.airplaneEnabled
-                                        ? i18nd(root.translationDomain, "On")
-                                        : i18nd(root.translationDomain, "Off");
+                                        ? i18nd("ro-plasma-login", "On")
+                                        : i18nd("ro-plasma-login", "Off");
                                 }
                                 return "";
                             }
@@ -858,7 +857,7 @@ Item {
                             hoverEnabled: !tile.locked
                             focusPolicy: tile.locked ? Qt.NoFocus : Qt.TabFocus
                             Accessible.name: tile.label
-                            Accessible.description: tile.locked ? i18nd(root.translationDomain, "Locked") : ""
+                            Accessible.description: tile.locked ? i18nd("ro-plasma-login", "Locked") : ""
                             onClicked: {
                                 if (!tile.locked) {
                                     root.toggle(tile.tileKey);
