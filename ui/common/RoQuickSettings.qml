@@ -477,6 +477,7 @@ Item {
                     checkable: true
                     checked: root.muted
                     icon.name: root.volumeIcon
+                    Accessible.name: i18ndc("plasma_applet_org.kde.plasma.volume", "@action:button", "Mute")
                     onClicked: {
                         if (root.hasSink) {
                             root.sink.muted = checked;
@@ -486,6 +487,7 @@ Item {
 
                 PlasmaComponents3.Slider {
                     id: slider
+                    Accessible.name: i18nd("plasma_applet_org.kde.plasma.volume", "Audio Volume")
                     Layout.fillWidth: true
                     from: 0
                     to: 100
@@ -511,10 +513,12 @@ Item {
 
                 PlasmaComponents3.ToolButton {
                     icon.name: root.brightnessIcon
+                    Accessible.name: i18ndc("plasma_applet_org.kde.plasma.brightness", "Display brightness", "Brightness")
                 }
 
                 PlasmaComponents3.Slider {
                     id: brightnessSlider
+                    Accessible.name: i18ndc("plasma_applet_org.kde.plasma.brightness", "Display brightness", "Brightness")
                     Layout.fillWidth: true
                     from: 5
                     to: 100
